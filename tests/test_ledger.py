@@ -190,9 +190,12 @@ def test_write_index_replaces_the_file(tmp_path: Path):
         ],
     )
     assert written == 2
+    assert path.stat().st_mode & 0o7777 != 0o600
 
+    path.chmod(0o640)
     replaced = write_index(path, [PointerRecord(row_id="r3", source_ref=None)])
 
     assert replaced == 1
     assert [record.row_id for record in load_index(path)] == ["r3"]
+    assert path.stat().st_mode & 0o7777 == 0o640
     assert list(path.parent.glob("*.tmp")) == []

@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rich.console import Console
+from rich.markup import escape
 
 from .challenge import RowVerdict, challenge
 from .ledger import MemoryRow, SourceRef, load_memory_rows, pin
@@ -339,13 +340,18 @@ def run_gate(
 ) -> bool:
     """Run every check and print PASS / FAIL. Returns True when the gate passes."""
     console = console or Console()
-    console.print(f"[bold]recallproof gate[/bold]  {label or f'session={session}  memory={memory}'}")
+    # Check names carry file-derived row ids and details carry reasons/paths;
+    # escape them so rich prints transcript markup characters verbatim.
+    header = label or f"session={session}  memory={memory}"
+    console.print(f"[bold]recallproof gate[/bold]  {escape(header)}")
     checks = check_determinism(session, memory, runs, expectations) + check_purity(
         session, memory
     )
     for check in checks:
         mark = "[green]PASS[/green]" if check.passed else "[red]FAIL[/red]"
-        console.print(f"  {mark}  {check.name}  [dim]({check.detail})[/dim]")
+        console.print(
+            f"  {mark}  {escape(check.name)}  [dim]({escape(check.detail)})[/dim]"
+        )
     passed = all(check.passed for check in checks)
     summary = "[green]PASS[/green]" if passed else "[red]FAIL[/red]"
     console.print(f"[bold]{summary}[/bold]  {sum(c.passed for c in checks)}/{len(checks)} checks")

@@ -165,6 +165,10 @@ def write_index(path: str | Path, records: Iterable[PointerRecord]) -> int:
     lines = [record.model_dump_json(exclude_none=False) for record in records]
     payload = "".join(f"{line}\n" for line in lines)
     try:
+        existing_mode = path.stat().st_mode & 0o7777
+    except OSError:
+        existing_mode = None
+    try:
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(
             prefix=f"{path.name}.", suffix=".tmp", dir=path.parent
@@ -173,6 +177,13 @@ def write_index(path: str | Path, records: Iterable[PointerRecord]) -> int:
         raise LedgerError(f"cannot write {path}: {exc}") from exc
     tmp_path = Path(tmp_name)
     try:
+        # mkstemp creates 0600; match the destination (or the usual umask-derived
+        # mode for a new file) so a shared pointer file keeps its permissions.
+        if existing_mode is None:
+            umask = os.umask(0)
+            os.umask(umask)
+            existing_mode = 0o666 & ~umask
+        os.chmod(tmp_path, existing_mode)
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(payload)
             handle.flush()

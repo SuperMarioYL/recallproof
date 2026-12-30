@@ -358,7 +358,7 @@ v0.1、v0.2、v0.3 都不做的事（列出来是为了把边界写清楚）：�
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-python -m pytest                       # 89 个测试
+python -m pytest                       # 90 个测试
 python scripts/record_demo_svg.py      # 从真实运行重新录制 assets/demo.svg
 python scripts/build_figures.py        # 重新生成四组配图（明/暗）
 ```

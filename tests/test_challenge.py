@@ -921,3 +921,28 @@ def test_cli_challenge_renders_a_markup_row_id_literally(tmp_path):
     )
     assert payload.exit_code == 0
     assert json.loads(payload.stdout)["rows"][0]["row_id"] == "[/]"
+
+
+def test_cli_gate_prints_markup_in_row_ids_and_paths_verbatim(tmp_path):
+    session = _write_assistant_session(tmp_path / "session.jsonl", "Ship it.")
+    bracketed = tmp_path / "[red]x"
+    bracketed.mkdir()
+    rows = _write_rows(
+        bracketed / "rows.jsonl",
+        [
+            {"row_id": "[/]", "text": "Ship it."},
+            {"row_id": "[red]x[/red]", "text": "Ship it."},
+        ],
+    )
+
+    result = runner.invoke(
+        app, ["gate", "-s", str(session), "-m", str(rows), "--runs", "1"]
+    )
+
+    assert result.exit_code == 0
+    assert "MarkupError" not in result.stdout
+    assert "Traceback" not in result.stdout
+    flat = _flat(result.stdout)
+    assert "[/]" in flat
+    assert "[red]x" in flat
+    assert "PASS 6/6" in flat

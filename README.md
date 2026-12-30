@@ -358,7 +358,7 @@ Next, in rough order: a read-only adapter that accepts a claude-mem or mem0 expo
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-python -m pytest                       # 89 tests
+python -m pytest                       # 90 tests
 python scripts/record_demo_svg.py      # re-record assets/demo.svg from a real run
 python scripts/build_figures.py        # regenerate the four figure pairs
 ```

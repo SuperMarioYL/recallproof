@@ -81,6 +81,7 @@ def test_blank_row_text_is_refused_at_load(tmp_path: Path, blank: str):
     assert str(memory) in message
     assert "row 2" in message
     assert "row text must not be empty" in message
+    assert "\n" not in message
 
 
 def test_load_memory_rows_rejects_duplicate_row_ids(tmp_path: Path):

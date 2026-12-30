@@ -106,6 +106,16 @@ def read_jsonl(path: str | Path) -> list[dict]:
     return rows
 
 
+def _validation_detail(exc: ValidationError) -> str:
+    """Summarize a pydantic failure as one line: ``location: message``."""
+    parts: list[str] = []
+    for error in exc.errors():
+        location = ".".join(str(part) for part in error.get("loc", ()))
+        message = str(error.get("msg", "")).removeprefix("Value error, ")
+        parts.append(f"{location}: {message}" if location else message)
+    return "; ".join(parts)
+
+
 def load_memory_rows(path: str | Path) -> list[MemoryRow]:
     """Read memory rows from a JSONL export."""
     rows: list[MemoryRow] = []
@@ -114,7 +124,7 @@ def load_memory_rows(path: str | Path) -> list[MemoryRow]:
         try:
             row = MemoryRow.model_validate(record)
         except ValidationError as exc:
-            raise LedgerError(f"{path}: row {number}: {exc}") from exc
+            raise LedgerError(f"{path}: row {number}: {_validation_detail(exc)}") from exc
         if row.row_id in seen:
             raise LedgerError(
                 f"{path}: row {number}: duplicate row_id {row.row_id!r} "
@@ -133,7 +143,7 @@ def load_index(path: str | Path) -> list[PointerRecord]:
         try:
             item = PointerRecord.model_validate(record)
         except ValidationError as exc:
-            raise LedgerError(f"{path}: record {number}: {exc}") from exc
+            raise LedgerError(f"{path}: record {number}: {_validation_detail(exc)}") from exc
         if item.row_id in seen:
             raise LedgerError(
                 f"{path}: record {number}: duplicate row_id {item.row_id!r} "

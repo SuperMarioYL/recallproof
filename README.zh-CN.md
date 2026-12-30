@@ -35,7 +35,7 @@ $ recallproof challenge --session examples/session.jsonl --memory examples/memor
 │ row_0002 │ NOT_DERIVABLE          │ -                        │ no event reproduces this text │
 │ row_0003 │ UNSUPPORTED_DERIVATION │ -                        │ abstractive row — not judged  │
 └──────────┴────────────────────────┴──────────────────────────┴───────────────────────────────┘
-3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1
+3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1, UNPINNED 0
 ```
 
 `row_0001` 从 transcript 第 2 行的第 109 到 202 个字符重导出成功。`row_0002` 声称是那次会话里的一个决定，而没有任何事件能复现它——这正是今天没有任何裁判、也没有我们调研过的任何记忆系统能标出来的那一行。`row_0003` 是 AI 压缩出来的摘要，所以工具拒绝给它打分。
@@ -65,15 +65,16 @@ Agent 记忆已经是「承重结构」了。一条被召回的记录——「�
 
 目前唯一被尝试过的检查手段是 LLM 裁判，而[唯一一份公开的尝试](https://kairos-experiment.com/checks.html)是失败的：三个裁判，无法区分真实记忆和伪造记忆。这是结构性问题，不是调参问题。裁判读到的，是记忆系统自己产出的那段无锚文本，所以它只能对第一个模型表示同意或不同意，永远无法证明某一行来自某个事件。
 
-缺的是一个可机器校验的信号。而一行记忆能给出的诚实答案只有三种：
+缺的是一个可机器校验的信号。而一次质询能给出的诚实答案只有四种：
 
 | 判定 | 含义 | 如何算出 |
 | --- | --- | --- |
 | `DERIVED` | 这一行就是某个会话事件的字节级切片。 | 重读被钉住的那一行，切出被钉住的字符区间，逐字节比较。 |
 | `NOT_DERIVABLE` | 这一行声称来自该会话，但没有任何事件能复现它。 | 同一次重放失败：找不到匹配事件、该行在钉住之后被改过、或区间已经切不出原文。 |
 | `UNSUPPORTED_DERIVATION` | 这一行不是任何事件的切片（AI 压缩摘要、embedding、多事件合并），或它唯一的证据落在此工具不索引的块里。 | 不做重放。工具宁可拒答，也不退回它本身否定的那套裁判逻辑。 |
+| `UNPINNED` | 这一行是针对显式指针索引做质询的，而索引里没有它的钉子。 | 没有重放任何东西：索引里这一行没有 `source_ref`。未钉住不等于认定这条记忆是伪造的。 |
 
-第三种状态是设计的一部分，不是缺口：一个「查不了就说合理」的工具，恰恰就是 RecallProof 要替掉的那种「第二个意见」。
+后两种状态是设计的一部分，不是缺口：一个「查不了就说合理」的工具，恰恰就是 RecallProof 要替掉的那种「第二个意见」；一行根本没被重放过，也不该被涂红当作已证实的伪造。
 
 ## 它是怎么工作的
 
@@ -198,19 +199,19 @@ shipments
 
 ```console
 $ recallproof rederive row_0002 --memory examples/memory_rows.jsonl
-NOT_DERIVABLE row_0002
-  reason   no session event reproduces this text
+UNPINNED row_0002
+  reason   the pointer index holds no pin for this row
 $ echo $?
-1
+2
 ```
 
-这里 `--memory` 是必填的，原因就是产品本身：判定来自「行文本」与「被钉事件的切片」之间的逐字节比较。没有行文本就没有可比的东西，所以它拒绝回答（退出码 `2`），而不是打印一个它无法自证的 `DERIVED`。
+这里 `--memory` 是必填的，原因就是产品本身：判定来自「行文本」与「被钉事件的切片」之间的逐字节比较。没有行文本就没有可比的东西，所以它拒绝回答（退出码 `2`），而不是打印一个它无法自证的 `DERIVED`。指针索引里没有这一行的钉子时，它会报告 `UNPINNED` 并同样退出 `2`：没有钉子可重放，就不把它叫作伪造。
 
 ## 用法
 
 ### `recallproof challenge`
 
-对每一行给出判定。全部行都重导出成功时退出 `0`；任意一行不成功时退出 `1`——包括 `UNSUPPORTED_DERIVATION`，因为「查不了」不等于「通过了」。行文件里一行都没有时退出 `2`：什么都没被质询，就没有「通过」可报。
+对每一行给出判定。全部行都重导出成功时退出 `0`；任意一行不成功时退出 `1`——包括 `UNSUPPORTED_DERIVATION` 和 `UNPINNED`，因为「查不了」或「从未钉住」都不等于「通过了」。行文件里一行都没有、`row_id` 重复、或某一行的 `text` 为空白时退出 `2`；session、行或指针文件不是合法 UTF-8 时也退出 `2`：此时没有判定可报。
 
 | 参数 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -225,7 +226,7 @@ $ recallproof challenge --session examples/session.jsonl --memory examples/memor
   "schema_version": 1,
   "session": "examples/session.jsonl",
   "memory": "examples/memory_rows.jsonl",
-  "counts": { "DERIVED": 1, "NOT_DERIVABLE": 1, "UNSUPPORTED_DERIVATION": 1 },
+  "counts": { "DERIVED": 1, "NOT_DERIVABLE": 1, "UNSUPPORTED_DERIVATION": 1, "UNPINNED": 0 },
   "rows": [
     {
       "row_id": "row_0001",
@@ -249,7 +250,7 @@ $ recallproof challenge --session examples/session.jsonl --memory examples/memor
 }
 ```
 
-`pinned_by` 为 `resolved` 表示指针是本次运行解析出来的，为 `index` 表示来自 `--pointers`，为 `missing` 表示显式传入的索引里没有这一行的钉子，为 `none` 表示没有任何东西可钉。
+`pinned_by` 为 `resolved` 表示指针是本次运行解析出来的，为 `index` 表示来自 `--pointers`，为 `missing` 表示显式传入的索引里没有这一行的钉子（该行判定为 `UNPINNED`），为 `none` 表示没有任何东西可钉。`counts` 始终包含四个判定键。
 
 ### `recallproof index`
 
@@ -258,7 +259,7 @@ $ recallproof index --session examples/session.jsonl --memory examples/memory_ro
 3 rows indexed — 1 pinned, 2 unpinned → examples/pointers.jsonl
 ```
 
-写出旁路指针索引：每行一条记录，`{"row_id": ..., "source_ref": {...}}`，钉不住的行 `source_ref` 为 `null`——包括所有 `abstractive` 行，它们永远不会被钉。它不做原地标注，也不打开任何记忆存储——claude-mem 和 mem0 都是 SQLite，本来就没有一个「记忆文件」可以复制出来写。行文件里一行都没有时退出 `2`，不会把索引改写成空文件。
+写出旁路指针索引：每行一条记录，`{"row_id": ..., "source_ref": {...}}`，钉不住的行 `source_ref` 为 `null`——包括所有 `abstractive` 行，它们永远不会被钉。它不做原地标注，也不打开任何记忆存储——claude-mem 和 mem0 都是 SQLite，本来就没有一个「记忆文件」可以复制出来写。行文件里一行都没有时退出 `2`，不会把索引改写成空文件。行文件和指针索引里的 `row_id` 都必须唯一：重复时退出 `2`，而不是去猜一个钉子属于哪一行。索引是原子替换的——先写到同目录临时文件再移入目标位置——所以写入失败时上一份指针文件保持不变，命令退出 `2`。
 
 ### `recallproof rederive <row_id>`
 
@@ -268,11 +269,11 @@ $ recallproof index --session examples/session.jsonl --memory examples/memory_ro
 | --- | --- |
 | `0` | `DERIVED`——切片与行文本逐字节一致。 |
 | `1` | 判定不是 `DERIVED`（`NOT_DERIVABLE` 或 `UNSUPPORTED_DERIVATION`）。 |
-| `2` | 这一行根本无法重放：没有行文本可比，或索引里没有它的钉子。 |
+| `2` | 这一行根本无法重放：没有行文本可比、`UNPINNED`（指针索引里没有它的钉子），或输入文件格式有误。 |
 
 `--memory` 是必填的。指针索引里只有指针、没有行文本，所以 `rederive` 从行文件里读文本，再和被钉的区间比较——和 `challenge` 做的是同一次比较。如果行文件里没有这个 row id，会报 `ROW_TEXT_UNAVAILABLE` 并退出 `2`，而不是拿它能找到的别的文本来判它。
 
-判定来自与表格同一个 `judge_row`，所以 `challenge` 和 `rederive` 对同一行不可能给出不同结论：`abstractive` 的行在两边都是 `UNSUPPORTED_DERIVATION`，永远不会是 `DERIVED`。
+判定来自与表格同一个 `judge_row`，所以 `challenge` 和 `rederive` 对同一行不可能给出不同结论：`abstractive` 的行在两边都是 `UNSUPPORTED_DERIVATION`，永远不会是 `DERIVED`；索引记录里 `source_ref` 为 `null` 或索引根本没提到这一行时，两边都报告 `UNPINNED` 且 `pinned_by: "missing"`，永远不会当作伪造的 `NOT_DERIVABLE`。
 
 ### `recallproof gate`
 
@@ -331,6 +332,10 @@ PASS  7/7 checks
 | 多处匹配 | 取文件顺序上的第一处匹配，重导出重放的就是这一处。跨两个块的行不会被钉——没有任何单个块包含它。 |
 | 抽象行 | 永远不钉，即使它的文本碰巧在 transcript 里逐字出现。判定层拒绝裁判的行，索引里也不会留下它的指针。 |
 | 行尾符与分隔符 | 一行 JSONL 只在 `"\n"` 处结束（行尾的 `\r` 会被去掉），被钉住的 sha256 算的就是这一行，所以同一个文件在任何平台都能重导出。JSON 字符串里的 U+2028 或 U+0085 留在它所在的行里，不会把记录切开。 |
+| 唯一 id | 行文件和指针索引里的 `row_id` 都必须唯一。重复时退出 `2`，而不是产生依赖行序的判定。 |
+| 空白行 | `text` 为空或只有空白字符的行在加载时就被拒绝：错误会指出路径和行号，CLI 退出 `2`。 |
+| 编码 | session、行或指针文件不是合法 UTF-8 时，输出一行简短错误并退出 `2`，不打印 traceback。 |
+| 索引写入 | 指针索引从同目录临时文件原子替换；写入失败时上一份指针文件保持不变，命令退出 `2`。 |
 | 它不会做的事 | 写入记忆存储、调用模型、退回相似度、给出一个它算不出来的判定。 |
 
 ## 路线图
@@ -343,7 +348,9 @@ v0.1.0 交付了计划中的三个里程碑，且全部可用：
 
 v0.2.0 是一个修 bug 的版本，不是路线图上的一步。它关闭了 [#1](https://github.com/SuperMarioYL/recallproof/issues/1)：JSON 字符串里带 U+2028、U+2029 或 U+0085 的 transcript 不再被切成两半，`line_index` 也仍然按文件的真实行计数。它同时让 `challenge` 和 `index` 在行文件里一行都没有时退出 `2`，而不是报一个干净通过；并让 `gate` 探它真正钉得住的第一行。上面三个里程碑和下面的边界都没有变化。
 
-v0.1 与 v0.2 都不做的事（列出来是为了把边界写清楚）：终端表格之外的 Web UI 或 TUI；任何 LLM 裁判或 embedding 相似度兜底；对抽象行打分而不是拒答；写入 claude-mem、mem0 或 MemPalace；托管式或防篡改的取证日志；跨 harness 的可移植记忆格式；MCP server 或各 harness 插件；超出「每个被钉事件一个 sha256」的防篡改能力。
+v0.3.0 同样是一个修 bug 的版本。针对显式指针索引做质询、而索引里没有这一行的钉子时，判定改为 `UNPINNED`（`challenge` 退出 `1`，`rederive` 退出 `2`），不再当作伪造的 `NOT_DERIVABLE`；`text` 为空白的行在加载时被拒绝，不再对着第一个事件空转导出 `DERIVED`；两个加载器都会拒绝重复的 `row_id`；指针索引改为原子替换，写入失败时保留上一份文件；任意输入不是合法 UTF-8 时输出一行简短错误并退出 `2`，而不是抛 traceback；文件里的内容在交给 rich 渲染前全部转义，带标记字符的 transcript 会原样打印。里程碑和边界都没有变化。
+
+v0.1、v0.2、v0.3 都不做的事（列出来是为了把边界写清楚）：终端表格之外的 Web UI 或 TUI；任何 LLM 裁判或 embedding 相似度兜底；对抽象行打分而不是拒答；写入 claude-mem、mem0 或 MemPalace；托管式或防篡改的取证日志；跨 harness 的可移植记忆格式；MCP server 或各 harness 插件；超出「每个被钉事件一个 sha256」的防篡改能力。
 
 接下来，大致按顺序：一个只读适配器，直接接受 claude-mem 或 mem0 的导出，这样 `index` 不必依赖手写的行文件；以及给闸门加上 `--json` 输出，让 CI 任务能记录确定性检查的结果，而不只是通过或失败。
 
@@ -351,7 +358,7 @@ v0.1 与 v0.2 都不做的事（列出来是为了把边界写清楚）：终端
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-python -m pytest                       # 49 个测试
+python -m pytest                       # 86 个测试
 python scripts/record_demo_svg.py      # 从真实运行重新录制 assets/demo.svg
 python scripts/build_figures.py        # 重新生成四组配图（明/暗）
 ```

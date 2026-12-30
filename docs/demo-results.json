@@ -1,7 +1,7 @@
 {
   "product": "RecallProof",
-  "version": "0.2.0",
-  "recorded_at": "2026-11-26",
+  "version": "0.3.0",
+  "recorded_at": "2026-12-31",
   "python": "3.12.13",
   "environment": "macOS arm64, clean venv, package installed with pip install -e ., COLUMNS=100",
   "inputs": {
@@ -14,12 +14,17 @@
     {
       "command": "recallproof challenge --session examples/session.jsonl --memory examples/memory_rows.jsonl",
       "exit_code": 1,
-      "output": "recallproof challenge                                                                           \n┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃ row      ┃ verdict                ┃ pinned event · span      ┃ what happened                 ┃\n┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩\n│ row_0001 │ DERIVED                │ 7c4a1e02 L2/B1 · 109:202 │ span reproduces the row text  │\n│ row_0002 │ NOT_DERIVABLE          │ -                        │ no event reproduces this text │\n│ row_0003 │ UNSUPPORTED_DERIVATION │ -                        │ abstractive row — not judged  │\n└──────────┴────────────────────────┴──────────────────────────┴───────────────────────────────┘\n3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1"
+      "output": "recallproof challenge                                                                           \n┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃ row      ┃ verdict                ┃ pinned event · span      ┃ what happened                 ┃\n┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩\n│ row_0001 │ DERIVED                │ 7c4a1e02 L2/B1 · 109:202 │ span reproduces the row text  │\n│ row_0002 │ NOT_DERIVABLE          │ -                        │ no event reproduces this text │\n│ row_0003 │ UNSUPPORTED_DERIVATION │ -                        │ abstractive row — not judged  │\n└──────────┴────────────────────────┴──────────────────────────┴───────────────────────────────┘\n3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1, UNPINNED 0"
     },
     {
       "command": "recallproof index --session examples/session.jsonl --memory examples/memory_rows.jsonl",
       "exit_code": 0,
       "output": "3 rows indexed — 1 pinned, 2 unpinned → examples/pointers.jsonl"
+    },
+    {
+      "command": "recallproof challenge --session examples/session.jsonl --memory examples/memory_rows.jsonl --pointers examples/pointers.jsonl",
+      "exit_code": 1,
+      "output": "recallproof challenge                                                                               \n┏━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃ r… ┃ verdict          ┃ pinned event · sp… ┃ what happened                                       ┃\n┡━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩\n│ r… │ DERIVED          │ 7c4a1e02 L2/B1 · … │ span reproduces the row text                        │\n│ r… │ UNPINNED         │ -                  │ row is not in the pointer index — index it to chal… │\n│ r… │ UNSUPPORTED_DER… │ -                  │ abstractive row — not judged                        │\n└────┴──────────────────┴────────────────────┴─────────────────────────────────────────────────────┘\n3 rows challenged — DERIVED 1, NOT_DERIVABLE 0, UNSUPPORTED_DERIVATION 1, UNPINNED 1"
     },
     {
       "command": "recallproof rederive row_0001 --memory examples/memory_rows.jsonl",
@@ -28,13 +33,13 @@
     },
     {
       "command": "recallproof rederive row_0002 --memory examples/memory_rows.jsonl",
-      "exit_code": 1,
-      "output": "NOT_DERIVABLE row_0002\n  reason   no session event reproduces this text"
+      "exit_code": 2,
+      "output": "UNPINNED row_0002\n  reason   the pointer index holds no pin for this row"
     },
     {
       "command": "recallproof challenge --session examples/session.jsonl --memory examples/memory_rows.jsonl --json",
       "exit_code": 1,
-      "output": "{\n  \"schema_version\": 1,\n  \"session\": \"examples/session.jsonl\",\n  \"memory\": \"examples/memory_rows.jsonl\",\n  \"counts\": {\n    \"DERIVED\": 1,\n    \"NOT_DERIVABLE\": 1,\n    \"UNSUPPORTED_DERIVATION\": 1\n  },\n  \"rows\": [\n    {\n      \"row_id\": \"row_0001\",\n      \"verdict\": \"DERIVED\",\n      \"reason\": \"line 2 block 1 chars 109:202 reproduce the row text\",\n      \"note\": \"span reproduces the row text\",\n      \"pinned_by\": \"resolved\",\n      \"source_ref\": {\n        \"session_id\": \"3f6c1d90-8a24-4f77-9c3e-5b1d7e0a4c21\",\n        \"source_uuid\": \"7c4a1e02-0006-4b06-9a06-1a2b3c4d5e06\",\n        \"line_index\": 2,\n        \"parent_depth\": 1,\n        \"event_sha256\": \"981858fbc1d114dbef050300738ce0df6c8e79ee5d65ee206646b38d873244b5\",\n        \"block_index\": 1,\n        \"span\": [\n          109,\n          202\n        ],\n        \"derivation\": \"extractive\"\n      },\n      \"source_event\": {\n        \"uuid\": \"7c4a1e02-0006-4b06-9a06-1a2b3c4d5e06\",\n        \"role\": \"assistant\",\n        \"line_index\": 2,\n        \"block_index\": 1,\n        \"parent_depth\": 1,\n        \"sha256\": \"981858fbc1d114dbef050300738ce0df6c8e79ee5d65ee206646b38d873244b5\",\n        \"text\": \"Decision recorded: the job queue moves to Postgres. One transaction covers enqueue and the row it schedules, which removes the Redis/Postgres dual-write failure mode behind the 03:40 duplicate shipments.\"\n      },\n      \"span\": [\n        109,\n        202\n      ],\n      \"text\": \"which removes the Redis/Postgres dual-write failure mode behind the 03:40 duplicate shipments\"\n    },\n    {\n      \"row_id\": \"row_0002\",\n      \"verdict\": \"NOT_DERIVABLE\",\n      \"reason\": \"no session event reproduces this text\",\n      \"note\": \"no event reproduces this text\",\n      \"pinned_by\": \"none\",\n      \"source_ref\": null,\n      \"source_event\": null,\n      \"span\": null,\n      \"text\": \"We agreed to keep Redis as the job queue and move only the retry log to Postgres\"\n    },\n    {\n      \"row_id\": \"row_0003\",\n      \"verdict\": \"UNSUPPORTED_DERIVATION\",\n      \"reason\": \"row is an abstraction, not a slice of any session event\",\n      \"note\": \"abstractive row \\u2014 not judged\",\n      \"pinned_by\": \"none\",\n      \"source_ref\": null,\n      \"source_event\": null,\n      \"span\": null,\n      \"text\": \"Session summary: the team moved the job queue from Redis to Postgres and fixed a stale-token incident caused by clock skew\"\n    }\n  ]\n}"
+      "output": "{\n  \"schema_version\": 1,\n  \"session\": \"examples/session.jsonl\",\n  \"memory\": \"examples/memory_rows.jsonl\",\n  \"counts\": {\n    \"DERIVED\": 1,\n    \"NOT_DERIVABLE\": 1,\n    \"UNSUPPORTED_DERIVATION\": 1,\n    \"UNPINNED\": 0\n  },\n  \"rows\": [\n    {\n      \"row_id\": \"row_0001\",\n      \"verdict\": \"DERIVED\",\n      \"reason\": \"line 2 block 1 chars 109:202 reproduce the row text\",\n      \"note\": \"span reproduces the row text\",\n      \"pinned_by\": \"resolved\",\n      \"source_ref\": {\n        \"session_id\": \"3f6c1d90-8a24-4f77-9c3e-5b1d7e0a4c21\",\n        \"source_uuid\": \"7c4a1e02-0006-4b06-9a06-1a2b3c4d5e06\",\n        \"line_index\": 2,\n        \"parent_depth\": 1,\n        \"event_sha256\": \"981858fbc1d114dbef050300738ce0df6c8e79ee5d65ee206646b38d873244b5\",\n        \"block_index\": 1,\n        \"span\": [\n          109,\n          202\n        ],\n        \"derivation\": \"extractive\"\n      },\n      \"source_event\": {\n        \"uuid\": \"7c4a1e02-0006-4b06-9a06-1a2b3c4d5e06\",\n        \"role\": \"assistant\",\n        \"line_index\": 2,\n        \"block_index\": 1,\n        \"parent_depth\": 1,\n        \"sha256\": \"981858fbc1d114dbef050300738ce0df6c8e79ee5d65ee206646b38d873244b5\",\n        \"text\": \"Decision recorded: the job queue moves to Postgres. One transaction covers enqueue and the row it schedules, which removes the Redis/Postgres dual-write failure mode behind the 03:40 duplicate shipments.\"\n      },\n      \"span\": [\n        109,\n        202\n      ],\n      \"text\": \"which removes the Redis/Postgres dual-write failure mode behind the 03:40 duplicate shipments\"\n    },\n    {\n      \"row_id\": \"row_0002\",\n      \"verdict\": \"NOT_DERIVABLE\",\n      \"reason\": \"no session event reproduces this text\",\n      \"note\": \"no event reproduces this text\",\n      \"pinned_by\": \"none\",\n      \"source_ref\": null,\n      \"source_event\": null,\n      \"span\": null,\n      \"text\": \"We agreed to keep Redis as the job queue and move only the retry log to Postgres\"\n    },\n    {\n      \"row_id\": \"row_0003\",\n      \"verdict\": \"UNSUPPORTED_DERIVATION\",\n      \"reason\": \"row is an abstraction, not a slice of any session event\",\n      \"note\": \"abstractive row \\u2014 not judged\",\n      \"pinned_by\": \"none\",\n      \"source_ref\": null,\n      \"source_event\": null,\n      \"span\": null,\n      \"text\": \"Session summary: the team moved the job queue from Redis to Postgres and fixed a stale-token incident caused by clock skew\"\n    }\n  ]\n}"
     },
     {
       "command": "python -m recallproof.spike --fixture",
@@ -45,7 +50,8 @@
   "verdicts": {
     "DERIVED": 1,
     "NOT_DERIVABLE": 1,
-    "UNSUPPORTED_DERIVATION": 1
+    "UNSUPPORTED_DERIVATION": 1,
+    "UNPINNED": 0
   },
   "limitations": [
     "Extractive, turn-level rows only. An AI-compressed row returns UNSUPPORTED_DERIVATION instead of a verdict.",

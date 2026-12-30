@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from recallproof import (
+    MemoryRow,
     Verdict,
     build_index,
     challenge,
@@ -246,3 +247,65 @@ def test_pinned_index_reports_a_row_edited_after_indexing(transcript):
     assert verdicts[0].verdict is Verdict.NOT_DERIVABLE
     assert verdicts[0].pinned_by == "index"
     assert verdicts[0].source_ref is not None
+
+
+def test_rederive_refuses_empty_expected_text(transcript, derived_ref):
+    _, source_ref = derived_ref
+    zero_span = source_ref.model_copy(update={"span": (0, 0)})
+
+    derivation = rederive(transcript.events, zero_span, "")
+
+    assert derivation.verdict is Verdict.NOT_DERIVABLE
+    assert "nothing to compare" in derivation.reason
+
+
+def test_blank_row_is_never_pinned(transcript):
+    blank = MemoryRow.model_construct(
+        row_id="r_empty", text="", derivation="extractive", source_ref=None
+    )
+
+    assert pin(transcript, blank) is None
+    assert transcript.span_of(blank.text) is None
+
+
+def test_non_empty_extractive_and_counterfeit_controls(tmp_path: Path):
+    session = tmp_path / "session.jsonl"
+    session.write_text(
+        json.dumps(
+            {
+                "parentUuid": None,
+                "type": "user",
+                "uuid": "aaaa1111-0000-4000-8000-000000000001",
+                "timestamp": "2026-11-26T09:00:00.000Z",
+                "sessionId": "aaaa1111-2222-4333-8444-555566667777",
+                "message": {
+                    "role": "user",
+                    "content": "Decision: the job queue moves to Postgres.",
+                },
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    memory = tmp_path / "rows.jsonl"
+    memory.write_text(
+        json.dumps({"row_id": "r_ok", "text": "the job queue moves to Postgres"})
+        + "\n"
+        + json.dumps({"row_id": "r_fake", "text": "We agreed to keep Redis Streams."})
+        + "\n",
+        encoding="utf-8",
+    )
+
+    transcript = load_transcript(session)
+    rows = load_memory_rows(memory)
+    verdicts = {item.row_id: item for item in challenge(transcript, rows)}
+
+    derived = verdicts["r_ok"]
+    assert derived.verdict is Verdict.DERIVED
+    assert derived.span == (10, 41)
+    assert derived.event is not None
+    assert derived.event.text[10:41] == derived.text
+
+    counterfeit = verdicts["r_fake"]
+    assert counterfeit.verdict is Verdict.NOT_DERIVABLE
+    assert counterfeit.span is None

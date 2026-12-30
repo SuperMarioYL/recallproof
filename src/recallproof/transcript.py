@@ -88,7 +88,13 @@ class Transcript:
         return None
 
     def locate(self, text: str) -> TranscriptEvent | None:
-        """First event, in file order, whose text block contains ``text``."""
+        """First event, in file order, whose text block contains ``text``.
+
+        Empty text never matches: every block contains it, so resolving it would
+        point a blank row at an arbitrary event.
+        """
+        if not text:
+            return None
         for event in self.events:
             if text in event.text:
                 return event
@@ -103,6 +109,8 @@ class Transcript:
         return event, (start, start + len(text))
 
     def has_excluded_evidence(self, text: str) -> bool:
+        if not text:
+            return False
         return any(text in item.text for item in self.excluded)
 
     def as_event_log(self) -> tuple[TranscriptEvent, ...]:
@@ -218,7 +226,7 @@ def load_transcript(path: str | Path) -> Transcript:
     path = Path(path)
     try:
         raw_lines = split_jsonl_lines(path.read_text(encoding="utf-8"))
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise TranscriptError(f"cannot read transcript {path}: {exc}") from exc
 
     records: list[tuple[int, dict[str, Any], str]] = []

@@ -13,6 +13,7 @@ from typing import NoReturn
 
 import typer
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from . import __version__
@@ -48,6 +49,7 @@ VERDICT_STYLE = {
     Verdict.DERIVED: "bold green",
     Verdict.NOT_DERIVABLE: "bold red",
     Verdict.UNSUPPORTED_DERIVATION: "bold yellow",
+    Verdict.UNPINNED: "bold magenta",
 }
 
 app = typer.Typer(
@@ -77,7 +79,7 @@ def main_callback(
 
 
 def _fail(console: Console, message: str, code: int = 2) -> NoReturn:
-    console.print(f"[bold red]error:[/bold red] {message}")
+    console.print(f"[bold red]error:[/bold red] {escape(message)}")
     raise typer.Exit(code)
 
 
@@ -125,10 +127,10 @@ def render_table(console: Console, verdicts: list[RowVerdict]) -> None:
     table.add_column("what happened", no_wrap=True)
     for item in verdicts:
         table.add_row(
-            item.row_id,
+            escape(item.row_id),
             f"[{VERDICT_STYLE[item.verdict]}]{item.verdict.value}[/]",
-            item.pin_label,
-            item.note,
+            escape(item.pin_label),
+            escape(item.note),
         )
     console.print(table)
     tally = ", ".join(
@@ -150,10 +152,11 @@ def challenge_cmd(
     ),
     json_output: bool = typer.Option(False, "--json", help="Machine-readable verdicts for CI."),
 ) -> None:
-    """Print a DERIVED / NOT DERIVABLE verdict for every memory row.
+    """Print a DERIVED / NOT DERIVABLE / UNSUPPORTED_DERIVATION / UNPINNED verdict per row.
 
-    Exits 0 when every row re-derived, 1 when any row did not, and 2 when the row
-    file holds no rows to challenge.
+    Exits 0 when every row re-derived, 1 when any row did not, and 2 when the
+    row file holds no rows, a row has blank text, a row_id repeats, or an input
+    is not valid UTF-8.
     """
     console = Console()
     transcript, rows, index = _load_inputs(console, session, memory, pointers)
@@ -184,7 +187,7 @@ def index_cmd(
     pinned = sum(1 for record in records if record.source_ref is not None)
     console.print(
         f"[bold]{written}[/bold] rows indexed — "
-        f"[green]{pinned}[/green] pinned, [red]{written - pinned}[/red] unpinned → {out}"
+        f"[green]{pinned}[/green] pinned, [red]{written - pinned}[/red] unpinned → {escape(str(out))}"
     )
 
 
@@ -217,8 +220,8 @@ def rederive_cmd(
     row = next((row for row in load_memory_rows(memory) if row.row_id == row_id), None)
     if row is None:
         console.print(
-            f"[bold yellow]ROW_TEXT_UNAVAILABLE[/bold yellow] {row_id} — "
-            f"{memory} has no row with this id, so there is no text to compare"
+            f"[bold yellow]ROW_TEXT_UNAVAILABLE[/bold yellow] {escape(row_id)} — "
+            f"{escape(str(memory))} has no row with this id, so there is no text to compare"
         )
         raise typer.Exit(EXIT_NO_ROW_TEXT)
 
@@ -228,18 +231,22 @@ def rederive_cmd(
 
     verdict = judge_row(transcript, row, record.source_ref, PIN_INDEX)
     style = VERDICT_STYLE[verdict.verdict]
-    console.print(f"[{style}]{verdict.verdict.value}[/] {row_id}")
+    console.print(f"[{style}]{verdict.verdict.value}[/] {escape(row_id)}")
     if record.source_ref is None:
-        console.print(f"  reason   {verdict.reason}")
+        console.print(f"  reason   {escape(verdict.reason)}")
     else:
-        console.print(f"  pinned   {record.source_ref.describe()}")
-        console.print(f"  sha256   {record.source_ref.event_sha256}")
-        console.print(f"  reason   {verdict.reason}")
+        console.print(f"  pinned   {escape(record.source_ref.describe())}")
+        console.print(f"  sha256   {escape(record.source_ref.event_sha256)}")
+        console.print(f"  reason   {escape(verdict.reason)}")
         if verdict.event is not None:
-            console.print(f"  role     {verdict.event.role}  depth {verdict.event.parent_depth}")
-            console.print(f"  event    {verdict.event.text}")
+            console.print(
+                f"  role     {escape(verdict.event.role)}  depth {verdict.event.parent_depth}"
+            )
+            console.print(f"  event    {escape(verdict.event.text)}")
         if verdict.verdict.ok:
-            console.print(f"  replay   {verdict.text}")
+            console.print(f"  replay   {escape(verdict.text)}")
+    if verdict.verdict is Verdict.UNPINNED:
+        raise typer.Exit(2)
     raise typer.Exit(0 if verdict.verdict.ok else 1)
 
 
@@ -276,7 +283,7 @@ def main() -> None:
     try:
         app()
     except (TranscriptError, LedgerError) as exc:  # keep the CLI's errors short
-        Console(stderr=True).print(f"[bold red]error:[/bold red] {exc}")
+        Console(stderr=True).print(f"[bold red]error:[/bold red] {escape(str(exc))}")
         raise SystemExit(2)
 
 

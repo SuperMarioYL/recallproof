@@ -35,7 +35,7 @@ $ recallproof challenge --session examples/session.jsonl --memory examples/memor
 │ row_0002 │ NOT_DERIVABLE          │ -                        │ no event reproduces this text │
 │ row_0003 │ UNSUPPORTED_DERIVATION │ -                        │ abstractive row — not judged  │
 └──────────┴────────────────────────┴──────────────────────────┴───────────────────────────────┘
-3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1
+3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1, UNPINNED 0
 ```
 
 `row_0001` re-derived from line 2 of the transcript, characters 109 to 202. `row_0002` claims to be a decision from that session and no event reproduces it — the row that no judge and no memory system in our probe can flag today. `row_0003` is an AI-compressed summary, so the tool refuses to score it.
@@ -65,15 +65,16 @@ Agent memory is load-bearing now. A recalled row — "we agreed to use Postgres"
 
 The only check anyone has tried is an LLM judge, and [the one published attempt](https://kairos-experiment.com/checks.html) failed: three judges, no separation between a real memory and a counterfeit one. That failure is structural rather than a tuning problem. A judge reads the same ungrounded text the memory system produced, so it can only agree or disagree with the first model — it can never attest that a row came from an event.
 
-What is missing is a machine-checkable signal, and there are only three honest answers a row can give:
+What is missing is a machine-checkable signal, and there are only four honest answers a challenge can give:
 
 | Verdict | What it means | How it is computed |
 | --- | --- | --- |
 | `DERIVED` | The row is a slice of a real session event, byte for byte. | Re-read the pinned line, slice the pinned character span, compare. |
 | `NOT_DERIVABLE` | The row claims to come from the session and no event reproduces it. | The same replay fails: no matching event, a line that changed since it was pinned, or a span that no longer reproduces the text. |
 | `UNSUPPORTED_DERIVATION` | The row is not a slice of any event (an AI-compressed summary, an embedding, a merge), or its only evidence is a block this tool does not index. | No replay is attempted. The tool refuses to guess rather than fall back to the judge it rejects. |
+| `UNPINNED` | The row is challenged against an explicit pointer index, and the index holds no pin for it. | Nothing was replayed: the index has no `source_ref` for the row. An unpinned row is not a verdict that the memory is counterfeit. |
 
-That third state is a feature, not a gap: a tool that answers "plausible" when it cannot check is exactly the second opinion RecallProof exists to replace.
+Those last two states are features, not gaps: a tool that answers "plausible" when it cannot check is exactly the second opinion RecallProof exists to replace, and a row that was never replayed must not be painted red as a proven counterfeit.
 
 ## How it works
 
@@ -198,19 +199,19 @@ and exits non-zero for a row that has nothing to replay:
 
 ```console
 $ recallproof rederive row_0002 --memory examples/memory_rows.jsonl
-NOT_DERIVABLE row_0002
-  reason   no session event reproduces this text
+UNPINNED row_0002
+  reason   the pointer index holds no pin for this row
 $ echo $?
-1
+2
 ```
 
-`--memory` is required here, and that is the point: the verdict is the comparison between the row text and the slice of the pinned event, so a run without the row text has nothing to compare and refuses to answer (exit `2`) rather than printing a `DERIVED` it cannot back up.
+`--memory` is required here, and that is the point: the verdict is the comparison between the row text and the slice of the pinned event, so a run without the row text has nothing to compare and refuses to answer (exit `2`) rather than printing a `DERIVED` it cannot back up. A row the pointer index holds no pin for is reported as `UNPINNED` and exits `2` too: there was no pin to replay, so it is not called a counterfeit.
 
 ## Usage
 
 ### `recallproof challenge`
 
-Verdicts for every row. Exits `0` when every row re-derived and `1` when any row did not — including `UNSUPPORTED_DERIVATION`, because a row that cannot be checked is not a row that passed. A row file that holds no rows exits `2`: nothing was challenged, so there is no pass to report.
+Verdicts for every row. Exits `0` when every row re-derived and `1` when any row did not — including `UNSUPPORTED_DERIVATION` and `UNPINNED`, because a row that cannot be checked or was never pinned is not a row that passed. A row file that holds no rows, repeats a `row_id`, or carries a blank row `text` exits `2`, as does a session, row or pointer file that is not valid UTF-8: there is no verdict to report.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
@@ -225,7 +226,7 @@ $ recallproof challenge --session examples/session.jsonl --memory examples/memor
   "schema_version": 1,
   "session": "examples/session.jsonl",
   "memory": "examples/memory_rows.jsonl",
-  "counts": { "DERIVED": 1, "NOT_DERIVABLE": 1, "UNSUPPORTED_DERIVATION": 1 },
+  "counts": { "DERIVED": 1, "NOT_DERIVABLE": 1, "UNSUPPORTED_DERIVATION": 1, "UNPINNED": 0 },
   "rows": [
     {
       "row_id": "row_0001",
@@ -249,7 +250,7 @@ $ recallproof challenge --session examples/session.jsonl --memory examples/memor
 }
 ```
 
-`pinned_by` is `resolved` when the pointer was resolved in this run, `index` when it came from `--pointers`, `missing` when an explicit index holds no pin for that row, and `none` when there was nothing to pin.
+`pinned_by` is `resolved` when the pointer was resolved in this run, `index` when it came from `--pointers`, `missing` when an explicit index holds no pin for that row (the row's verdict is `UNPINNED`), and `none` when there was nothing to pin. `counts` always carries all four verdict keys.
 
 ### `recallproof index`
 
@@ -258,7 +259,7 @@ $ recallproof index --session examples/session.jsonl --memory examples/memory_ro
 3 rows indexed — 1 pinned, 2 unpinned → examples/pointers.jsonl
 ```
 
-Writes the sidecar pointer index: one record per row, `{"row_id": ..., "source_ref": {...}}`, with `source_ref: null` for a row that could not be pinned — including every `abstractive` row, which is never pinned. Nothing is annotated in place and no memory store is opened — claude-mem and mem0 are SQLite, so there is no memory file to copy and write onto. A row file that holds no rows exits `2` rather than rewriting the index with nothing.
+Writes the sidecar pointer index: one record per row, `{"row_id": ..., "source_ref": {...}}`, with `source_ref: null` for a row that could not be pinned — including every `abstractive` row, which is never pinned. Nothing is annotated in place and no memory store is opened — claude-mem and mem0 are SQLite, so there is no memory file to copy and write onto. A row file that holds no rows exits `2` rather than rewriting the index with nothing. `row_id` values must be unique in both the row file and the pointer index: a duplicate exits `2` instead of guessing which row a pin belongs to. The index is replaced atomically — written to a sibling temporary file and moved into place — so a failed write leaves the previous pointer file unchanged and exits `2`.
 
 ### `recallproof rederive <row_id>`
 
@@ -268,11 +269,11 @@ Replays one row's pinned event and prints the source event, the span and the rep
 | --- | --- |
 | `0` | `DERIVED` — the slice reproduces the row text byte for byte. |
 | `1` | A verdict that is not `DERIVED` (`NOT_DERIVABLE` or `UNSUPPORTED_DERIVATION`). |
-| `2` | The row could not be replayed at all: no row text to compare, or no pin in the index. |
+| `2` | The row could not be replayed at all: no row text to compare, `UNPINNED` (the pointer index holds no pin for this row), or a malformed input file. |
 
 `--memory` is required. The pointer index carries the pointer, not the row text, so `rederive` reads the text from the row file and compares it against the pinned span — the same comparison `challenge` makes. A row id that is not in the row file is reported as `ROW_TEXT_UNAVAILABLE` and exits `2` instead of being judged against whatever text it could find.
 
-The verdict comes from the same `judge_row` the table uses, so `challenge` and `rederive` cannot disagree about a row: an `abstractive` row is `UNSUPPORTED_DERIVATION` in both, never `DERIVED`.
+The verdict comes from the same `judge_row` the table uses, so `challenge` and `rederive` cannot disagree about a row: an `abstractive` row is `UNSUPPORTED_DERIVATION` in both, never `DERIVED`, and a row whose index record has a null `source_ref` — or that the index does not mention — is `UNPINNED` with `pinned_by: "missing"`, never a counterfeit `NOT_DERIVABLE`.
 
 ### `recallproof gate`
 
@@ -331,6 +332,10 @@ There is nothing to configure. No config file, no environment variables, no netw
 | Duplicate matches | The first match in file order wins, and that is the event re-derivation replays. A row that spans two blocks is not pinned at all, because no single block contains it. |
 | Abstractive rows | Never pinned, even when the text happens to appear verbatim in the transcript. The index does not carry a pointer for a row the verdict layer refuses to judge. |
 | Line endings and separators | A JSONL line ends at `"\n"` (a trailing `\r` is dropped), and the pinned sha256 covers that line, so the same file re-derives on any platform. A U+2028 or U+0085 inside a JSON string stays inside its line instead of splitting the record. |
+| Unique ids | `row_id` values must be unique in both the row file and the pointer index. A duplicate exits `2` instead of producing order-dependent verdicts. |
+| Blank rows | A row whose `text` is empty or whitespace-only is refused at load: the row file error names the path and row number, and the CLI exits `2`. |
+| Encoding | A session, row or pointer file that is not valid UTF-8 exits `2` with a short error and no traceback. |
+| Index writes | The pointer index is replaced atomically from a sibling temporary file; a failed write leaves the previous pointer file unchanged and exits `2`. |
 | What it will not do | Write to a memory store, call a model, fall back to similarity, or invent a verdict it cannot compute. |
 
 ## Roadmap
@@ -343,7 +348,9 @@ v0.1.0 ships the three milestones from the plan, all of them working:
 
 v0.2.0 is a bug-fix release, not a roadmap step. It closes [#1](https://github.com/SuperMarioYL/recallproof/issues/1): a transcript whose JSON string carries U+2028, U+2029 or U+0085 is no longer cut in half, and `line_index` still counts the file's real lines. It also makes `challenge` and `index` exit `2` on a row file with no rows instead of reporting a clean pass, and makes `gate` probe the first row it can pin. The three milestones above and the boundaries below are unchanged.
 
-Not planned for v0.1 or v0.2, listed so the boundary is explicit: a web UI or TUI beyond the terminal table; any LLM-judge or embedding-similarity fallback; abstractive rows scored rather than refused; writing into claude-mem, mem0 or MemPalace; a hosted or tamper-evident attestation log; a portable cross-harness memory format; an MCP server or per-harness plugins; tamper-evidence beyond one sha256 per pinned event.
+v0.3.0 is another bug-fix release. A row challenged against an explicit pointer index that holds no pin for it is reported as `UNPINNED` (exit `1` in `challenge`, exit `2` in `rederive`) instead of a counterfeit `NOT_DERIVABLE`; a blank row `text` is refused at load rather than deriving vacuously against the first event; duplicate `row_id` values fail closed in both loaders; the pointer index is written atomically so a failed write preserves the previous file; invalid UTF-8 in any input exits `2` with a short error instead of a traceback; and file-derived values are escaped before rich renders them, so a transcript containing markup characters prints verbatim. The milestones and boundaries are unchanged.
+
+Not planned for v0.1, v0.2 or v0.3, listed so the boundary is explicit: a web UI or TUI beyond the terminal table; any LLM-judge or embedding-similarity fallback; abstractive rows scored rather than refused; writing into claude-mem, mem0 or MemPalace; a hosted or tamper-evident attestation log; a portable cross-harness memory format; an MCP server or per-harness plugins; tamper-evidence beyond one sha256 per pinned event.
 
 Next, in rough order: a read-only adapter that accepts a claude-mem or mem0 export directly, so `index` does not need a hand-written row file; and `--json` output for the gate, so a CI job can record the determinism check rather than only pass or fail it.
 
@@ -351,7 +358,7 @@ Next, in rough order: a read-only adapter that accepts a claude-mem or mem0 expo
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-python -m pytest                       # 49 tests
+python -m pytest                       # 86 tests
 python scripts/record_demo_svg.py      # re-record assets/demo.svg from a real run
 python scripts/build_figures.py        # regenerate the four figure pairs
 ```

@@ -11,7 +11,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from recallproof import load_transcript
+import pytest
+
+from recallproof import TranscriptError, load_transcript
 
 
 def _record(uuid: str, text: str, parent: str | None = None) -> dict:
@@ -84,3 +86,49 @@ def test_crlf_transcript_drops_the_carriage_return(tmp_path: Path):
 
     assert transcript.events[0].text == "windows line"
     assert transcript.events[0].sha256 == hashlib.sha256(line.encode("utf-8")).hexdigest()
+
+
+def _session_with_selected_and_excluded(tmp_path: Path) -> Path:
+    lines = [
+        _record("aaaa1111-0000-4000-8000-000000000001", "Ship it."),
+        {
+            "parentUuid": "aaaa1111-0000-4000-8000-000000000001",
+            "type": "assistant",
+            "uuid": "aaaa1111-0000-4000-8000-000000000002",
+            "timestamp": "2026-11-26T09:00:01.000Z",
+            "sessionId": "aaaa1111-2222-4333-8444-555566667777",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "thinking", "thinking": "hidden reasoning"}],
+            },
+        },
+    ]
+    session = tmp_path / "session.jsonl"
+    session.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    return session
+
+
+def test_empty_needle_never_matches(tmp_path: Path):
+    transcript = load_transcript(_session_with_selected_and_excluded(tmp_path))
+
+    assert transcript.locate("") is None
+    assert transcript.span_of("") is None
+    assert transcript.has_excluded_evidence("") is False
+
+
+def test_non_empty_needles_still_match(tmp_path: Path):
+    transcript = load_transcript(_session_with_selected_and_excluded(tmp_path))
+
+    found = transcript.span_of("Ship it.")
+    assert found is not None
+    assert found[1] == (0, 8)
+    assert transcript.has_excluded_evidence("hidden reasoning") is True
+
+
+def test_load_transcript_rejects_invalid_utf8(tmp_path: Path):
+    session = tmp_path / "session.jsonl"
+    session.write_bytes(b'{"type":"user","message":{"content":"caf\xc3')
+
+    with pytest.raises(TranscriptError, match="cannot read transcript") as raised:
+        load_transcript(session)
+    assert str(session) in str(raised.value)

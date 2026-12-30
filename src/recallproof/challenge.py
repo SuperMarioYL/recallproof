@@ -118,6 +118,18 @@ def judge_row(
             pinned_by,
         )
 
+    if pinned_by in (PIN_MISSING, PIN_INDEX):
+        # An explicit pointer index holds no pin for this row: nothing was
+        # replayed, so the row is unpinned rather than a proven counterfeit.
+        return RowVerdict(
+            row_id=row.row_id,
+            text=row.text,
+            verdict=Verdict.UNPINNED,
+            reason="the pointer index holds no pin for this row",
+            pinned_by=PIN_MISSING,
+            note="row is not in the pointer index — index it to challenge it",
+        )
+
     if transcript.has_excluded_evidence(row.text):
         return _from_derivation(
             row,
@@ -127,16 +139,6 @@ def judge_row(
             None,
             PIN_NONE,
             note="evidence sits in an excluded block",
-        )
-
-    if pinned_by == PIN_MISSING:
-        return RowVerdict(
-            row_id=row.row_id,
-            text=row.text,
-            verdict=Verdict.NOT_DERIVABLE,
-            reason="the pointer index holds no pin for this row",
-            pinned_by=PIN_MISSING,
-            note="row is not in the pointer index — index it to challenge it",
         )
 
     return RowVerdict(
@@ -168,7 +170,13 @@ def challenge(
             for record in build_index(transcript, rows)
         }
     else:
-        pinned = {record.row_id: (record.source_ref, PIN_INDEX) for record in index}
+        pinned = {
+            record.row_id: (
+                record.source_ref,
+                PIN_MISSING if record.source_ref is None else PIN_INDEX,
+            )
+            for record in index
+        }
     verdicts: list[RowVerdict] = []
     for row in rows:
         source_ref, pinned_by = pinned.get(row.row_id, (None, PIN_MISSING))

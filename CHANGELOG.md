@@ -4,6 +4,45 @@ All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-31
+
+A bug-fix release. A row the pointer index holds no pin for is reported as
+`UNPINNED` instead of a counterfeit, a blank row is refused at load, duplicate
+row ids fail closed, the index is written atomically, and malformed input fails
+with a short error instead of a traceback.
+
+### Added
+
+- `UNPINNED` verdict and the fourth key in the `--json` `counts` document. A
+  row challenged against an explicit pointer index that holds no pin for it —
+  absent from the index, or present with `source_ref: null` — is now `UNPINNED`
+  with `pinned_by: "missing"`. `challenge` exits `1` for it and `rederive`
+  exits `2`; it is no longer presented as a `NOT_DERIVABLE` counterfeit.
+
+### Fixed
+
+- A memory row with empty or whitespace-only `text` is refused at load with a
+  `LedgerError` naming the path and row number (CLI exit `2`). `Transcript.locate`,
+  `span_of`, `has_excluded_evidence` and `pin` treat empty text as non-matching,
+  and `rederive()` returns `NOT_DERIVABLE` ("row text is empty — nothing to
+  compare") instead of certifying a zero-length slice of an arbitrary event.
+- `load_memory_rows` and `load_index` reject duplicate `row_id` values with a
+  `LedgerError` naming the path, record number and id (CLI exit `2`), so a
+  verdict no longer depends on batch membership.
+- `write_index` stages the index in a sibling temporary file, fsyncs it and
+  moves it into place with `os.replace`. A failed write unlinks the temporary
+  file, raises `LedgerError` (CLI exit `2`) and leaves the previous pointer file
+  unchanged.
+- `load_transcript` and `read_jsonl` wrap `UnicodeDecodeError` alongside
+  `OSError` as `TranscriptError` / `LedgerError`, so a non-UTF-8 session, row or
+  pointer file exits `2` with a short error and no traceback.
+- Every file-derived value printed by `challenge` and `rederive` — row ids,
+  event text, reasons, paths — is escaped before rich renders it, so transcript
+  text containing `[...]` markup delimiters prints verbatim instead of losing
+  characters or raising `MarkupError`.
+
+[0.3.0]: https://github.com/SuperMarioYL/recallproof/releases/tag/v0.3.0
+
 ## [0.2.0] - 2026-11-26
 
 A bug-fix release. The reader no longer breaks on a legal JSON string that

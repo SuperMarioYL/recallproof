@@ -15,11 +15,13 @@ lives next to the memory export the user already has.
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from .transcript import Transcript, split_jsonl_lines
 
@@ -62,6 +64,13 @@ class MemoryRow(BaseModel):
     derivation: DerivationClass = "extractive"
     source_ref: SourceRef | None = None
 
+    @field_validator("text")
+    @classmethod
+    def _text_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("row text must not be empty")
+        return value
+
     @property
     def is_abstractive(self) -> bool:
         """Whether the row is an AI-compressed abstraction rather than a slice."""
@@ -81,7 +90,7 @@ def read_jsonl(path: str | Path) -> list[dict]:
     path = Path(path)
     try:
         raw_lines = split_jsonl_lines(path.read_text(encoding="utf-8"))
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise LedgerError(f"cannot read {path}: {exc}") from exc
     rows: list[dict] = []
     for number, raw in enumerate(raw_lines, start=1):
@@ -100,31 +109,70 @@ def read_jsonl(path: str | Path) -> list[dict]:
 def load_memory_rows(path: str | Path) -> list[MemoryRow]:
     """Read memory rows from a JSONL export."""
     rows: list[MemoryRow] = []
+    seen: dict[str, int] = {}
     for number, record in enumerate(read_jsonl(path), start=1):
         try:
-            rows.append(MemoryRow.model_validate(record))
+            row = MemoryRow.model_validate(record)
         except ValidationError as exc:
             raise LedgerError(f"{path}: row {number}: {exc}") from exc
+        if row.row_id in seen:
+            raise LedgerError(
+                f"{path}: row {number}: duplicate row_id {row.row_id!r} "
+                f"(first seen at row {seen[row.row_id]})"
+            )
+        seen[row.row_id] = number
+        rows.append(row)
     return rows
 
 
 def load_index(path: str | Path) -> list[PointerRecord]:
     """Read a sidecar pointer index."""
     records: list[PointerRecord] = []
+    seen: dict[str, int] = {}
     for number, record in enumerate(read_jsonl(path), start=1):
         try:
-            records.append(PointerRecord.model_validate(record))
+            item = PointerRecord.model_validate(record)
         except ValidationError as exc:
             raise LedgerError(f"{path}: record {number}: {exc}") from exc
+        if item.row_id in seen:
+            raise LedgerError(
+                f"{path}: record {number}: duplicate row_id {item.row_id!r} "
+                f"(first seen at record {seen[item.row_id]})"
+            )
+        seen[item.row_id] = number
+        records.append(item)
     return records
 
 
 def write_index(path: str | Path, records: Iterable[PointerRecord]) -> int:
-    """Write a sidecar pointer index; returns the number of records written."""
+    """Write a sidecar pointer index; returns the number of records written.
+
+    The new index is staged in a sibling temporary file and moved into place
+    with ``os.replace``, so a failed or interrupted write leaves the previous
+    index untouched instead of truncating it.
+    """
     path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
     lines = [record.model_dump_json(exclude_none=False) for record in records]
-    path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+    payload = "".join(f"{line}\n" for line in lines)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f"{path.name}.", suffix=".tmp", dir=path.parent
+        )
+    except OSError as exc:
+        raise LedgerError(f"cannot write {path}: {exc}") from exc
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except BaseException as exc:
+        tmp_path.unlink(missing_ok=True)
+        if isinstance(exc, Exception):
+            raise LedgerError(f"cannot write {path}: {exc}") from exc
+        raise
     return len(lines)
 
 
@@ -139,7 +187,7 @@ def pin(transcript: Transcript, row: MemoryRow) -> SourceRef | None:
     in the transcript: the verdict layer refuses to judge it, so a pointer for it
     would be a pin nothing ever re-derives.
     """
-    if row.is_abstractive:
+    if row.is_abstractive or not row.text.strip():
         return None
     found = transcript.span_of(row.text)
     if found is None:

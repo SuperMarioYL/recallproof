@@ -23,6 +23,11 @@ The verdict is one of three honest states:
     The row is not an extractive slice of any event (an AI-compressed summary,
     an embedding, a merge), or its only evidence sits in an excluded block. The
     tool refuses to guess rather than fall back to a judge.
+
+``UNPINNED``
+    The batch layer's no-pin outcome: an explicit pointer index holds no
+    pointer for the row, so nothing was replayed. ``rederive()`` itself never
+    returns it.
 """
 
 from __future__ import annotations
@@ -36,9 +41,17 @@ from .transcript import TranscriptEvent
 
 
 class Verdict(str, Enum):
+    """The outcome of challenging one row.
+
+    ``UNPINNED`` is produced only by the batch layer (``challenge`` /
+    ``judge_row``) when an explicit pointer index holds no pin for a row; the
+    pure ``rederive()`` never returns it.
+    """
+
     DERIVED = "DERIVED"
     NOT_DERIVABLE = "NOT_DERIVABLE"
     UNSUPPORTED_DERIVATION = "UNSUPPORTED_DERIVATION"
+    UNPINNED = "UNPINNED"
 
     @property
     def ok(self) -> bool:
@@ -75,6 +88,13 @@ def rederive(
     produce the same :class:`Derivation`. ``DERIVED`` is only ever returned
     after the sliced span was compared with ``expected_text`` byte-for-byte.
     """
+    if not expected_text:
+        return Derivation(
+            verdict=Verdict.NOT_DERIVABLE,
+            reason="row text is empty — nothing to compare",
+            span=source_ref.span,
+        )
+
     event = next(
         (
             candidate

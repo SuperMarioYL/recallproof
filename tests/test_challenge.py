@@ -601,6 +601,85 @@ def test_challenge_against_shipped_pointers_reports_unpinned():
     assert verdicts["row_0003"].verdict is Verdict.UNSUPPORTED_DERIVATION
 
 
+def test_fresh_counterfeit_keeps_its_reason_and_none_pin():
+    fresh = {
+        item.row_id: item
+        for item in challenge(load_transcript(SESSION), load_memory_rows(MEMORY))
+    }
+    counterfeit = fresh["row_0002"]
+    assert counterfeit.verdict is Verdict.NOT_DERIVABLE
+    assert counterfeit.pinned_by == "none"
+    assert counterfeit.reason == "no session event reproduces this text"
+
+
+def test_cli_challenge_with_an_index_pinning_both_rows(tmp_path):
+    rows = load_memory_rows(MEMORY)
+    rows_path = _write_rows(
+        tmp_path / "rows2.jsonl",
+        [
+            rows[0].model_dump(),
+            {"row_id": "row_new", "text": "Ship it.", "derivation": "extractive"},
+        ],
+    )
+    index_path = tmp_path / "idx.jsonl"
+    write_index(
+        index_path, build_index(load_transcript(SESSION), load_memory_rows(rows_path))
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "challenge",
+            "-s",
+            str(SESSION),
+            "-m",
+            str(rows_path),
+            "-p",
+            str(index_path),
+            "--json",
+        ],
+    )
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["counts"] == {
+        "DERIVED": 2,
+        "NOT_DERIVABLE": 0,
+        "UNSUPPORTED_DERIVATION": 0,
+        "UNPINNED": 0,
+    }
+    assert {row["verdict"] for row in payload["rows"]} == {"DERIVED"}
+    assert {row["pinned_by"] for row in payload["rows"]} == {"index"}
+
+
+def test_cli_challenge_flags_a_row_edited_after_indexing(tmp_path):
+    out = _index_into(tmp_path)
+    row = load_memory_rows(MEMORY)[0].model_dump()
+    row["text"] = f"{row['text']} AND DELETE PROD."
+    tampered = tmp_path / "tampered.jsonl"
+    tampered.write_text(json.dumps(row) + "\n", encoding="utf-8")
+
+    result = runner.invoke(
+        app,
+        [
+            "challenge",
+            "-s",
+            str(SESSION),
+            "-m",
+            str(tampered),
+            "-p",
+            str(out),
+            "--json",
+        ],
+    )
+
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    item = payload["rows"][0]
+    assert item["verdict"] == "NOT_DERIVABLE"
+    assert item["pinned_by"] == "index"
+
+
 def test_abstractive_row_with_a_null_index_record_is_still_unsupported():
     row = load_memory_rows(MEMORY)[2]
     record = PointerRecord(row_id=row.row_id, source_ref=None)

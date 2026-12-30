@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-label="Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE and DERIVED, and the unused judge lane.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-label="Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED and DERIVED, and the unused judge lane." data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
   <title>RecallProof core process — four ordered stages and the branches they take</title>
-  <desc>Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE and DERIVED, and the unused judge lane.</desc>
+  <desc>Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED and DERIVED, and the unused judge lane.</desc>
   <style>
     :root {
-      --bg: #f6f9fd; --bg2: #ffffff; --grid: rgba(28,58,118,0.10); --line: rgba(24,54,110,0.24);
-      --text: #0d1a2e; --muted: #5b6f8c; --primary: #0a7ea4; --secondary: #6d3fd4;
-      --good: #0f8a5f; --bad: #c0392b; --warn: #9a6206; --surface: rgba(255,255,255,0.88);
+      --bg: #fdfef9; --bg2: #fcfef7; --grid: #eef7cb; --line: #eef7cb;
+      --text: #232a1c; --muted: #6a7869; --primary: #6b7b2e; --secondary: #4d813b;
+      --good: #6b7b2e; --bad: #4d813b; --warn: #7b7556; --surface: #fcfef7;
     }
     .frame { fill: var(--bg); }
     .node { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
@@ -21,7 +21,9 @@
     .h { fill: var(--text); font-size: 15px; font-weight: 700; }
     .t { fill: var(--text); font-size: 14px; }
     .m { fill: var(--muted); font-size: 13px; }
+    .ms { fill: var(--muted); font-size: 11.5px; }
     .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; fill: var(--text); }
+    .verdict { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; fill: var(--muted); }
     .chip { font-size: 12px; font-weight: 700; letter-spacing: .4px; }
     .kicker { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
     .kicker-tight { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
@@ -108,29 +110,38 @@
     <text class="h" x="42" y="26">verdict</text>
     <text class="m" x="16" y="54">machine-checkable</text>
   </g>
-  <path class="wire crawl" d="M152 180 V236"/>
-  <g transform="translate(56,240)">
-    <rect class="node" x="0" y="0" width="192" height="60" rx="10"/>
-    <text class="t" x="16" y="26" fill="var(--warn)">abstractive row</text>
-    <text class="m" x="16" y="46">UNSUPPORTED_DERIVATION</text>
+  <path class="wire" d="M796 180 V210"/>
+  <path class="wire" d="M104 210 H856"/>
+  <path class="wire crawl" d="M104 210 V240"/>
+  <g transform="translate(20,240)">
+    <rect class="node" x="0" y="0" width="168" height="72" rx="10"/>
+    <text class="t" x="14" y="28" fill="var(--warn)">abstractive row</text>
+    <text class="verdict" x="14" y="49">UNSUPPORTED_DERIVATION</text>
   </g>
-  <path class="wire crawl" d="M376 180 V236"/>
-  <g transform="translate(280,240)">
-    <rect class="node" x="0" y="0" width="192" height="60" rx="10"/>
-    <text class="t" x="16" y="26" fill="var(--muted)">no matching event</text>
-    <text class="m" x="16" y="46">NOT_DERIVABLE</text>
+  <path class="wire crawl" d="M292 210 V240"/>
+  <g transform="translate(208,240)">
+    <rect class="node" x="0" y="0" width="168" height="72" rx="10"/>
+    <text class="t" x="14" y="28" fill="var(--muted)">no matching event</text>
+    <text class="verdict" x="14" y="49">NOT_DERIVABLE</text>
   </g>
-  <path class="wire crawl" d="M600 180 V236"/>
-  <g transform="translate(504,240)">
-    <rect class="node" x="0" y="0" width="192" height="60" rx="10"/>
-    <text class="t" x="16" y="26" fill="var(--good)">span reproduces text</text>
-    <text class="m" x="16" y="46">DERIVED</text>
+  <path class="wire crawl" d="M480 210 V240"/>
+  <g transform="translate(396,240)">
+    <rect class="node" x="0" y="0" width="168" height="72" rx="10"/>
+    <text class="t" x="14" y="28" fill="var(--secondary)">no pin in the index</text>
+    <text class="verdict" x="14" y="49">UNPINNED</text>
   </g>
-  <path class="wire crawl" d="M828 180 V236"/>
-  <g transform="translate(736,240)">
-    <rect class="node-dashed" x="0" y="0" width="176" height="60" rx="10"/>
-    <text class="t" x="16" y="26" fill="var(--muted)">LLM judge lane</text>
-    <text class="m" x="16" y="46">not used — no model call</text>
+  <path class="wire crawl" d="M668 210 V240"/>
+  <g transform="translate(584,240)">
+    <rect class="node" x="0" y="0" width="168" height="72" rx="10"/>
+    <text class="t" x="14" y="28" fill="var(--good)">span reproduces text</text>
+    <text class="verdict" x="14" y="49">DERIVED</text>
   </g>
-  <text class="kicker" x="22" y="330">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
+  <path class="wire crawl" d="M856 210 V240"/>
+  <g transform="translate(772,240)">
+    <rect class="node-dashed" x="0" y="0" width="168" height="72" rx="10"/>
+    <text class="t" x="14" y="28" fill="var(--muted)">LLM judge lane</text>
+    <text class="verdict" x="14" y="49">not used</text>
+    <text class="verdict" x="14" y="62">no model call</text>
+  </g>
+  <text class="kicker" x="22" y="344">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
 </svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 630" width="400" height="630" role="img" aria-labelledby="t d" data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
+<title id="t">RecallProof core process — mobile</title><desc id="d">Ordered stages and four branches — UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED, DERIVED — plus the unused LLM judge lane.</desc>
+<style>
+  :root{--bg:#fdfef9;--panel:#fcfef7;--code:#fbfdf3;--ink:#232a1c;--muted:#6a7869;
+    --line:#eef7cb;--primary:#6b7b2e;--secondary:#4d813b;--highlight:#7b7556;}
+  text{font-family:'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;}
+  .kicker{fill:var(--muted);font-size:12px;font-weight:700;letter-spacing:1.7px;}
+  .name{fill:var(--ink);font-size:46px;font-weight:700;letter-spacing:-.6px;}
+  .sub{fill:var(--muted);font-size:19px;}
+  .h{fill:var(--ink);font-size:15px;font-weight:700;}
+  .t{fill:var(--ink);font-size:14px;}
+  .m{fill:var(--muted);font-size:12.5px;}
+  .mono{font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;font-size:12.5px;fill:var(--ink);}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.7px;}
+  .card{fill:var(--panel);stroke:var(--line);stroke-width:1.2;}
+  .card-accent{fill:var(--panel);stroke:var(--primary);stroke-width:1.6;}
+  .card-dashed{fill:var(--panel);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 5;}
+  .wire{stroke:var(--line);stroke-width:1.5;fill:none;}
+  .wire-strong{stroke:var(--primary);stroke-width:1.7;fill:none;opacity:.85;}
+  .particle{fill:var(--primary);}
+  .particle-alt{fill:var(--secondary);}
+  .pulse{animation:travel 3.8s linear infinite;}
+  .pulse-slow{animation:travel 6s linear infinite;}
+  .breathe{animation:breathe 5s ease-in-out infinite;}
+  .crawl{stroke-dasharray:5 7;animation:crawl 2.6s linear infinite;}
+  .drift{animation:drift 7s ease-in-out infinite alternate;}
+  @keyframes travel{0%{transform:translate(var(--x0),var(--y0));opacity:0}
+    15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+  @keyframes breathe{0%,100%{opacity:.28}50%{opacity:.72}}
+  @keyframes crawl{to{stroke-dashoffset:-24}}
+  @keyframes drift{from{opacity:.35}to{opacity:.9}}
+  @media (prefers-reduced-motion:reduce){.pulse,.pulse-slow,.breathe,.crawl,.drift{animation:none}
+    .breathe{opacity:.5}.pulse,.pulse-slow{opacity:.9}}</style>
+<rect x="0" y="0" width="400" height="630" rx="18" fill="#fdfef9"/>
+<text x="20" y="32" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" font-weight="700" text-anchor="start" opacity="1">CORE PROCESS</text><g><rect class="card-accent" x="20" y="50" width="360" height="54" rx="12"/>
+  <circle cx="42" cy="77" r="11" fill="#6b7b2e" opacity=".2"/>
+  <text x="42" y="81" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="middle" opacity="1">1</text>
+  <text x="62" y="73" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">challenge</text>
+  <text x="62" y="92" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">one row at a time</text></g>
+<path class="wire-strong" d="M200 104 V116"/>
+<g><rect class="card-accent" x="20" y="116" width="360" height="54" rx="12"/>
+  <circle cx="42" cy="143" r="11" fill="#6b7b2e" opacity=".2"/>
+  <text x="42" y="147" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="middle" opacity="1">2</text>
+  <text x="62" y="139" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">resolve pointer</text>
+  <text x="62" y="158" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">exact text in a block</text></g>
+<path class="wire-strong" d="M200 170 V182"/>
+<g><rect class="card-accent" x="20" y="182" width="360" height="54" rx="12"/>
+  <circle cx="42" cy="209" r="11" fill="#6b7b2e" opacity=".2"/>
+  <text x="42" y="213" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="middle" opacity="1">3</text>
+  <text x="62" y="205" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">re-derive</text>
+  <text x="62" y="224" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">slice span, match bytes</text></g>
+<path class="wire-strong" d="M200 236 V248"/>
+<g><rect class="card-accent" x="20" y="248" width="360" height="54" rx="12"/>
+  <circle cx="42" cy="275" r="11" fill="#6b7b2e" opacity=".2"/>
+  <text x="42" y="279" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="middle" opacity="1">4</text>
+  <text x="62" y="271" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">verdict</text>
+  <text x="62" y="290" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">machine-checkable</text></g>
+<path class="wire" d="M200 302 V318 H26"/>
+<path class="wire" d="M26 318 V578"/>
+<text x="20" y="334" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" font-weight="700" text-anchor="start" opacity="1">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
+<path class="wire crawl" d="M26 368 H40"/>
+<g><rect class="card" x="40" y="346" width="340" height="44" rx="9"/><text x="54" y="373" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--highlight)" text-anchor="start" opacity="1">abstractive row</text>
+<text x="366" y="373" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="end" opacity="1">UNSUPPORTED_DERIVATION</text></g>
+<path class="wire crawl" d="M26 420 H40"/>
+<g><rect class="card" x="40" y="398" width="340" height="44" rx="9"/><text x="54" y="425" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--secondary)" text-anchor="start" opacity="1">no matching event</text>
+<text x="366" y="425" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="end" opacity="1">NOT_DERIVABLE</text></g>
+<path class="wire crawl" d="M26 472 H40"/>
+<g><rect class="card" x="40" y="450" width="340" height="44" rx="9"/><text x="54" y="477" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--secondary)" text-anchor="start" opacity="1">no pin in the index</text>
+<text x="366" y="477" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="end" opacity="1">UNPINNED</text></g>
+<path class="wire crawl" d="M26 524 H40"/>
+<g><rect class="card" x="40" y="502" width="340" height="44" rx="9"/><text x="54" y="529" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--primary)" text-anchor="start" opacity="1">span reproduces text</text>
+<text x="366" y="529" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="end" opacity="1">DERIVED</text></g>
+<path class="wire crawl" d="M26 576 H40"/>
+<g><rect class="card-dashed" x="40" y="554" width="340" height="44" rx="9"/><text x="54" y="581" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--muted)" text-anchor="start" opacity="1">LLM judge lane</text>
+<text x="366" y="581" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="end" opacity="1">not used — no model call</text></g>
+
+</svg>

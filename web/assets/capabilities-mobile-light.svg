@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 680" width="400" height="680" role="img" aria-labelledby="t d" data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
+<title id="t">RecallProof capabilities and integration — mobile</title><desc id="d">Read-only inputs feed RecallProof, which exposes the verdict table, JSON, the pointer index, rederive and the gate.</desc>
+<style>
+  :root{--bg:#fdfef9;--panel:#fcfef7;--code:#fbfdf3;--ink:#232a1c;--muted:#6a7869;
+    --line:#eef7cb;--primary:#6b7b2e;--secondary:#4d813b;--highlight:#7b7556;}
+  text{font-family:'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;}
+  .kicker{fill:var(--muted);font-size:12px;font-weight:700;letter-spacing:1.7px;}
+  .name{fill:var(--ink);font-size:46px;font-weight:700;letter-spacing:-.6px;}
+  .sub{fill:var(--muted);font-size:19px;}
+  .h{fill:var(--ink);font-size:15px;font-weight:700;}
+  .t{fill:var(--ink);font-size:14px;}
+  .m{fill:var(--muted);font-size:12.5px;}
+  .mono{font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;font-size:12.5px;fill:var(--ink);}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.7px;}
+  .card{fill:var(--panel);stroke:var(--line);stroke-width:1.2;}
+  .card-accent{fill:var(--panel);stroke:var(--primary);stroke-width:1.6;}
+  .card-dashed{fill:var(--panel);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 5;}
+  .wire{stroke:var(--line);stroke-width:1.5;fill:none;}
+  .wire-strong{stroke:var(--primary);stroke-width:1.7;fill:none;opacity:.85;}
+  .particle{fill:var(--primary);}
+  .particle-alt{fill:var(--secondary);}
+  .pulse{animation:travel 3.8s linear infinite;}
+  .pulse-slow{animation:travel 6s linear infinite;}
+  .breathe{animation:breathe 5s ease-in-out infinite;}
+  .crawl{stroke-dasharray:5 7;animation:crawl 2.6s linear infinite;}
+  .drift{animation:drift 7s ease-in-out infinite alternate;}
+  @keyframes travel{0%{transform:translate(var(--x0),var(--y0));opacity:0}
+    15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+  @keyframes breathe{0%,100%{opacity:.28}50%{opacity:.72}}
+  @keyframes crawl{to{stroke-dashoffset:-24}}
+  @keyframes drift{from{opacity:.35}to{opacity:.9}}
+  @media (prefers-reduced-motion:reduce){.pulse,.pulse-slow,.breathe,.crawl,.drift{animation:none}
+    .breathe{opacity:.5}.pulse,.pulse-slow{opacity:.9}}</style>
+<rect x="0" y="0" width="400" height="680" rx="18" fill="#fdfef9"/>
+<text x="20" y="32" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" font-weight="700" text-anchor="start" opacity="1">READ-ONLY INPUTS · READ-ONLY OUTPUTS</text>
+<g><rect class="card" x="20" y="50" width="360" height="50" rx="12"/>
+<text x="34" y="70" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--ink)" text-anchor="start" opacity="1">Claude Code session JSONL</text>
+<text x="34" y="88" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">read-only upstream</text></g>
+<g><rect class="card" x="20" y="108" width="360" height="50" rx="12"/>
+<text x="34" y="128" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--ink)" text-anchor="start" opacity="1">memory rows JSONL</text>
+<text x="34" y="146" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">row_id · text · derivation</text></g>
+<g><rect class="card" x="20" y="166" width="360" height="50" rx="12"/>
+<text x="34" y="186" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--ink)" text-anchor="start" opacity="1">pointer index</text>
+<text x="34" y="204" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">sidecar, yours to keep</text></g>
+<path class="wire-strong" d="M200 216 V242"/>
+<g><rect class="card-accent" x="20" y="246" width="360" height="74" rx="14"/>
+<text x="200" y="274" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" fill="var(--ink)" font-weight="700" text-anchor="middle" opacity="1">recallproof</text>
+<text x="200" y="294" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="middle" opacity="1">one process · no server, no database</text>
+<text x="200" y="312" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--primary)" font-weight="700" text-anchor="middle" opacity="1">READ-ONLY</text></g>
+<path class="wire-strong" d="M200 320 V346"/>
+<g><rect class="card" x="20" y="350" width="360" height="42" rx="12"/>
+<text x="34" y="368" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">challenge table</text>
+<text x="34" y="384" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--muted)" text-anchor="start" opacity="1">one verdict per row</text></g>
+<g><rect class="card" x="20" y="398" width="360" height="42" rx="12"/>
+<text x="34" y="416" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">challenge --json</text>
+<text x="34" y="432" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--muted)" text-anchor="start" opacity="1">CI gate</text></g>
+<g><rect class="card" x="20" y="446" width="360" height="42" rx="12"/>
+<text x="34" y="464" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">pointers.jsonl</text>
+<text x="34" y="480" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--muted)" text-anchor="start" opacity="1">sidecar index</text></g>
+<g><rect class="card" x="20" y="494" width="360" height="42" rx="12"/>
+<text x="34" y="512" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">rederive &lt;row_id&gt;</text>
+<text x="34" y="528" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--muted)" text-anchor="start" opacity="1">inspect one row</text></g>
+<g><rect class="card" x="20" y="542" width="360" height="42" rx="12"/>
+<text x="34" y="560" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">gate --fixture</text>
+<text x="34" y="576" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--muted)" text-anchor="start" opacity="1">determinism check</text></g>
+<text x="20" y="612" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">No write path: claude-mem, mem0 and MemPalace keep</text>
+<text x="20" y="630" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">their own stores — the row file is a JSONL export.</text>
+<text x="20" y="648" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">Abstractive rows return UNSUPPORTED_DERIVATION.</text>
+</svg>

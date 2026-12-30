@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 630" width="400" height="630" role="img" aria-label="Ordered stages and four branches — UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED, DERIVED — plus the unused LLM judge lane." data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
+  <title>RecallProof core process — mobile</title>
+  <desc>Ordered stages and four branches — UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED, DERIVED — plus the unused LLM judge lane.</desc>
+  <style>
+    :root {
+      --bg: #090c0d; --bg2: #121717; --grid: #333c1d; --line: #333c1d;
+      --text: #fdfbee; --muted: #acb9a8; --primary: #c7e656; --secondary: #89e76a;
+      --good: #c7e656; --bad: #89e76a; --warn: #f6ebac; --surface: #121717;
+    }
+    .frame { fill: var(--bg); }
+    .node { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+    .node-accent { fill: var(--surface); stroke: var(--primary); stroke-width: 1.6; }
+    .node-dashed { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .gridline { stroke: var(--grid); stroke-width: 1; fill: none; }
+    .wire { stroke: var(--line); stroke-width: 1.4; fill: none; }
+    .wire-strong { stroke: var(--primary); stroke-width: 1.6; fill: none; opacity: .8; }
+    text { font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
+    .name { fill: var(--text); font-size: 46px; font-weight: 700; letter-spacing: -0.5px; }
+    .sub { fill: var(--muted); font-size: 19px; }
+    .adv { fill: var(--primary); font-size: 16px; font-weight: 600; }
+    .h { fill: var(--text); font-size: 15px; font-weight: 700; }
+    .t { fill: var(--text); font-size: 14px; }
+    .m { fill: var(--muted); font-size: 13px; }
+    .ms { fill: var(--muted); font-size: 11.5px; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; fill: var(--text); }
+    .verdict { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; fill: var(--muted); }
+    .chip { font-size: 12px; font-weight: 700; letter-spacing: .4px; }
+    .kicker { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
+    .kicker-tight { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+    .dot { fill: var(--primary); }
+    .dot-alt { fill: var(--secondary); }
+    .particle { fill: var(--primary); opacity: .45; animation: converge 7s cubic-bezier(.5,0,.2,1) infinite; }
+    .particle-b { fill: var(--secondary); opacity: .4; animation: converge 9s cubic-bezier(.5,0,.2,1) infinite; }
+    @keyframes converge {
+      0%   { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+      25%  { opacity: .8; }
+      100% { transform: translate(0px, 0px); opacity: 0; }
+    }
+    .pulse { animation: travel 3.6s linear infinite; }
+    @keyframes travel {
+      0%   { transform: translate(var(--px0), var(--py0)); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translate(var(--px1), var(--py1)); opacity: 0; }
+    }
+    .breathe { animation: breathe 4.5s ease-in-out infinite; }
+    @keyframes breathe { 0%,100% { opacity: .3; } 50% { opacity: .8; } }
+    .spin { animation: spin 30s linear infinite; transform-origin: center; transform-box: fill-box; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .crawl { stroke-dasharray: 5 7; animation: crawl 2.4s linear infinite; }
+    @keyframes crawl { to { stroke-dashoffset: -24; } }
+    .fade1 { animation: fade 5s ease-in-out infinite; }
+    .fade2 { animation: fade 5s ease-in-out infinite; animation-delay: -1.7s; }
+    .fade3 { animation: fade 5s ease-in-out infinite; animation-delay: -3.4s; }
+    @keyframes fade { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .particle, .particle-b, .pulse, .breathe, .spin, .crawl,
+      .fade1, .fade2, .fade3 { animation: none; }
+      .particle, .particle-b { opacity: .4; }
+      .pulse { opacity: .9; }
+    }
+</style>
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--bg)"/><stop offset="1" stop-color="var(--bg2)"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path class="gridline" d="M32 0 L0 0 0 32"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="var(--primary)" stop-opacity=".5"/>
+      <stop offset="1" stop-color="var(--primary)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect class="frame" x="0" y="0" width="400" height="630"/>
+  <rect x="0" y="0" width="400" height="630" fill="url(#wash)"/>
+  <rect x="0" y="0" width="400" height="630" fill="url(#grid)"/>
+  <text class="kicker" x="20" y="32" style="font-size:11px">CORE PROCESS</text>
+  <g transform="translate(20,50)">
+    <rect class="node-accent" x="0" y="0" width="360" height="54" rx="12"/>
+    <circle cx="22" cy="27" r="11" fill="var(--primary)" opacity=".22"/>
+    <text class="chip" x="22" y="31" text-anchor="middle" fill="var(--primary)">1</text>
+    <text class="h" x="42" y="23" style="font-size:14px">challenge</text>
+    <text class="ms" x="42" y="42">one row at a time</text>
+  </g>
+  <path class="wire-strong" d="M200 104 V116"/>
+  <g transform="translate(20,116)">
+    <rect class="node-accent" x="0" y="0" width="360" height="54" rx="12"/>
+    <circle cx="22" cy="27" r="11" fill="var(--primary)" opacity=".22"/>
+    <text class="chip" x="22" y="31" text-anchor="middle" fill="var(--primary)">2</text>
+    <text class="h" x="42" y="23" style="font-size:14px">resolve pointer</text>
+    <text class="ms" x="42" y="42">exact text in a block</text>
+  </g>
+  <path class="wire-strong" d="M200 170 V182"/>
+  <g transform="translate(20,182)">
+    <rect class="node-accent" x="0" y="0" width="360" height="54" rx="12"/>
+    <circle cx="22" cy="27" r="11" fill="var(--primary)" opacity=".22"/>
+    <text class="chip" x="22" y="31" text-anchor="middle" fill="var(--primary)">3</text>
+    <text class="h" x="42" y="23" style="font-size:14px">re-derive</text>
+    <text class="ms" x="42" y="42">slice span, match bytes</text>
+  </g>
+  <path class="wire-strong" d="M200 236 V248"/>
+  <g transform="translate(20,248)">
+    <rect class="node-accent" x="0" y="0" width="360" height="54" rx="12"/>
+    <circle cx="22" cy="27" r="11" fill="var(--primary)" opacity=".22"/>
+    <text class="chip" x="22" y="31" text-anchor="middle" fill="var(--primary)">4</text>
+    <text class="h" x="42" y="23" style="font-size:14px">verdict</text>
+    <text class="ms" x="42" y="42">machine-checkable</text>
+  </g>
+  <path class="wire" d="M200 302 V318 H26"/>
+  <path class="wire" d="M26 318 V578"/>
+  <text class="kicker" x="20" y="334" style="font-size:11px">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
+  <path class="wire crawl" d="M26 368 H40"/>
+  <g transform="translate(40,346)">
+    <rect class="node" x="0" y="0" width="340" height="44" rx="9"/>
+    <text class="t" x="14" y="27" fill="var(--warn)" style="font-size:12.5px">abstractive row</text>
+    <text class="verdict" x="326" y="27" text-anchor="end">UNSUPPORTED_DERIVATION</text>
+  </g>
+  <path class="wire crawl" d="M26 420 H40"/>
+  <g transform="translate(40,398)">
+    <rect class="node" x="0" y="0" width="340" height="44" rx="9"/>
+    <text class="t" x="14" y="27" fill="var(--muted)" style="font-size:12.5px">no matching event</text>
+    <text class="verdict" x="326" y="27" text-anchor="end">NOT_DERIVABLE</text>
+  </g>
+  <path class="wire crawl" d="M26 472 H40"/>
+  <g transform="translate(40,450)">
+    <rect class="node" x="0" y="0" width="340" height="44" rx="9"/>
+    <text class="t" x="14" y="27" fill="var(--secondary)" style="font-size:12.5px">no pin in the index</text>
+    <text class="verdict" x="326" y="27" text-anchor="end">UNPINNED</text>
+  </g>
+  <path class="wire crawl" d="M26 524 H40"/>
+  <g transform="translate(40,502)">
+    <rect class="node" x="0" y="0" width="340" height="44" rx="9"/>
+    <text class="t" x="14" y="27" fill="var(--good)" style="font-size:12.5px">span reproduces text</text>
+    <text class="verdict" x="326" y="27" text-anchor="end">DERIVED</text>
+  </g>
+  <path class="wire crawl" d="M26 576 H40"/>
+  <g transform="translate(40,554)">
+    <rect class="node-dashed" x="0" y="0" width="340" height="44" rx="9"/>
+    <text class="t" x="14" y="27" fill="var(--muted)" style="font-size:12.5px">LLM judge lane</text>
+    <text class="verdict" x="326" y="27" text-anchor="end">not used — no model call</text>
+  </g>
+</svg>

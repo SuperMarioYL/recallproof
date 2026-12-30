@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 680" width="400" height="680" role="img" aria-label="Read-only inputs feed RecallProof, which exposes the verdict table, JSON, the pointer index, rederive and the gate." data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
+  <title>RecallProof capabilities and integration — mobile</title>
+  <desc>Read-only inputs feed RecallProof, which exposes the verdict table, JSON, the pointer index, rederive and the gate.</desc>
+  <style>
+    :root {
+      --bg: #fdfef9; --bg2: #fcfef7; --grid: #eef7cb; --line: #eef7cb;
+      --text: #232a1c; --muted: #6a7869; --primary: #6b7b2e; --secondary: #4d813b;
+      --good: #6b7b2e; --bad: #4d813b; --warn: #7b7556; --surface: #fcfef7;
+    }
+    .frame { fill: var(--bg); }
+    .node { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+    .node-accent { fill: var(--surface); stroke: var(--primary); stroke-width: 1.6; }
+    .node-dashed { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .gridline { stroke: var(--grid); stroke-width: 1; fill: none; }
+    .wire { stroke: var(--line); stroke-width: 1.4; fill: none; }
+    .wire-strong { stroke: var(--primary); stroke-width: 1.6; fill: none; opacity: .8; }
+    text { font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
+    .name { fill: var(--text); font-size: 46px; font-weight: 700; letter-spacing: -0.5px; }
+    .sub { fill: var(--muted); font-size: 19px; }
+    .adv { fill: var(--primary); font-size: 16px; font-weight: 600; }
+    .h { fill: var(--text); font-size: 15px; font-weight: 700; }
+    .t { fill: var(--text); font-size: 14px; }
+    .m { fill: var(--muted); font-size: 13px; }
+    .ms { fill: var(--muted); font-size: 11.5px; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; fill: var(--text); }
+    .verdict { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; fill: var(--muted); }
+    .chip { font-size: 12px; font-weight: 700; letter-spacing: .4px; }
+    .kicker { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
+    .kicker-tight { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+    .dot { fill: var(--primary); }
+    .dot-alt { fill: var(--secondary); }
+    .particle { fill: var(--primary); opacity: .45; animation: converge 7s cubic-bezier(.5,0,.2,1) infinite; }
+    .particle-b { fill: var(--secondary); opacity: .4; animation: converge 9s cubic-bezier(.5,0,.2,1) infinite; }
+    @keyframes converge {
+      0%   { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+      25%  { opacity: .8; }
+      100% { transform: translate(0px, 0px); opacity: 0; }
+    }
+    .pulse { animation: travel 3.6s linear infinite; }
+    @keyframes travel {
+      0%   { transform: translate(var(--px0), var(--py0)); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translate(var(--px1), var(--py1)); opacity: 0; }
+    }
+    .breathe { animation: breathe 4.5s ease-in-out infinite; }
+    @keyframes breathe { 0%,100% { opacity: .3; } 50% { opacity: .8; } }
+    .spin { animation: spin 30s linear infinite; transform-origin: center; transform-box: fill-box; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .crawl { stroke-dasharray: 5 7; animation: crawl 2.4s linear infinite; }
+    @keyframes crawl { to { stroke-dashoffset: -24; } }
+    .fade1 { animation: fade 5s ease-in-out infinite; }
+    .fade2 { animation: fade 5s ease-in-out infinite; animation-delay: -1.7s; }
+    .fade3 { animation: fade 5s ease-in-out infinite; animation-delay: -3.4s; }
+    @keyframes fade { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .particle, .particle-b, .pulse, .breathe, .spin, .crawl,
+      .fade1, .fade2, .fade3 { animation: none; }
+      .particle, .particle-b { opacity: .4; }
+      .pulse { opacity: .9; }
+    }
+</style>
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--bg)"/><stop offset="1" stop-color="var(--bg2)"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path class="gridline" d="M32 0 L0 0 0 32"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="var(--primary)" stop-opacity=".5"/>
+      <stop offset="1" stop-color="var(--primary)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect class="frame" x="0" y="0" width="400" height="680"/>
+  <rect x="0" y="0" width="400" height="680" fill="url(#wash)"/>
+  <rect x="0" y="0" width="400" height="680" fill="url(#grid)"/>
+  <text class="kicker" x="20" y="32" style="font-size:11px">READ-ONLY INPUTS · READ-ONLY OUTPUTS</text>
+  <g transform="translate(20,50)">
+    <rect class="node" x="0" y="0" width="360" height="50" rx="10"/>
+    <text class="t" x="14" y="20" style="font-size:13px">Claude Code session JSONL</text>
+    <text class="ms" x="14" y="38" style="font-size:11px">read-only upstream</text>
+  </g>
+  <g transform="translate(20,108)">
+    <rect class="node" x="0" y="0" width="360" height="50" rx="10"/>
+    <text class="t" x="14" y="20" style="font-size:13px">memory rows JSONL</text>
+    <text class="ms" x="14" y="38" style="font-size:11px">row_id · text · derivation</text>
+  </g>
+  <g transform="translate(20,166)">
+    <rect class="node" x="0" y="0" width="360" height="50" rx="10"/>
+    <text class="t" x="14" y="20" style="font-size:13px">pointer index</text>
+    <text class="ms" x="14" y="38" style="font-size:11px">sidecar, yours to keep</text>
+  </g>
+  <path class="wire-strong" d="M200 216 V242"/>
+  <g transform="translate(20,246)">
+    <rect class="node-accent" x="0" y="0" width="360" height="74" rx="14"/>
+    <text class="h" x="180" y="28" text-anchor="middle" style="font-size:16px">recallproof</text>
+    <text class="ms" x="180" y="48" text-anchor="middle">one process · no server, no database</text>
+    <text class="chip" x="180" y="66" text-anchor="middle" fill="var(--primary)" style="font-size:10.5px">READ-ONLY</text>
+  </g>
+  <path class="wire-strong" d="M200 320 V346"/>
+  <g transform="translate(20,350)">
+    <rect class="node" x="0" y="0" width="360" height="42" rx="9"/>
+    <text class="mono" x="14" y="18" style="font-size:11.5px">challenge table</text>
+    <text class="ms" x="14" y="34" style="font-size:10.5px">one verdict per row</text>
+  </g>
+  <g transform="translate(20,398)">
+    <rect class="node" x="0" y="0" width="360" height="42" rx="9"/>
+    <text class="mono" x="14" y="18" style="font-size:11.5px">challenge --json</text>
+    <text class="ms" x="14" y="34" style="font-size:10.5px">CI gate</text>
+  </g>
+  <g transform="translate(20,446)">
+    <rect class="node" x="0" y="0" width="360" height="42" rx="9"/>
+    <text class="mono" x="14" y="18" style="font-size:11.5px">pointers.jsonl</text>
+    <text class="ms" x="14" y="34" style="font-size:10.5px">sidecar index</text>
+  </g>
+  <g transform="translate(20,494)">
+    <rect class="node" x="0" y="0" width="360" height="42" rx="9"/>
+    <text class="mono" x="14" y="18" style="font-size:11.5px">rederive &lt;row_id&gt;</text>
+    <text class="ms" x="14" y="34" style="font-size:10.5px">inspect one row</text>
+  </g>
+  <g transform="translate(20,542)">
+    <rect class="node" x="0" y="0" width="360" height="42" rx="9"/>
+    <text class="mono" x="14" y="18" style="font-size:11.5px">gate --fixture</text>
+    <text class="ms" x="14" y="34" style="font-size:10.5px">determinism check</text>
+  </g>
+  <text class="ms" x="20" y="612" style="font-size:11px">No write path: claude-mem, mem0 and MemPalace keep</text>
+  <text class="ms" x="20" y="630" style="font-size:11px">their own stores — the row file is a JSONL export.</text>
+  <text class="ms" x="20" y="648" style="font-size:11px">Abstractive rows return UNSUPPORTED_DERIVATION.</text>
+</svg>

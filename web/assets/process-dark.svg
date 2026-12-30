@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t d" data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
-<title id="t">RecallProof core process — four ordered stages and the branches they take</title><desc id="d">Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE and DERIVED, and the unused LLM judge lane.</desc>
+<title id="t">RecallProof core process — four ordered stages and the branches they take</title><desc id="d">Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED and DERIVED, and the unused LLM judge lane.</desc>
 <style>
   :root{--bg:#090c0d;--panel:#121717;--code:#121713;--ink:#fdfbee;--muted:#acb9a8;
     --line:#333c1d;--primary:#c7e656;--secondary:#89e76a;--highlight:#f6ebac;}
@@ -59,18 +59,24 @@
   <text x="750" y="121" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="middle" opacity="1">4</text>
   <text x="770" y="122" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">verdict</text>
   <text x="744" y="150" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--muted)" text-anchor="start" opacity="1">machine-checkable</text></g>
-<path class="wire crawl" d="M152 180 V236"/>
-<g><rect class="card" x="56" y="240" width="192" height="60" rx="12"/><text x="72" y="266" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--highlight)" text-anchor="start" opacity="1">abstractive row</text>
-<text x="72" y="286" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12.5" fill="var(--muted)" text-anchor="start" opacity="1">UNSUPPORTED_DERIVATION</text></g>
-<path class="wire crawl" d="M376 180 V236"/>
-<g><rect class="card" x="280" y="240" width="192" height="60" rx="12"/><text x="296" y="266" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--secondary)" text-anchor="start" opacity="1">no matching event</text>
-<text x="296" y="286" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12.5" fill="var(--muted)" text-anchor="start" opacity="1">NOT_DERIVABLE</text></g>
-<path class="wire crawl" d="M600 180 V236"/>
-<g><rect class="card" x="504" y="240" width="192" height="60" rx="12"/><text x="520" y="266" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--primary)" text-anchor="start" opacity="1">span reproduces text</text>
-<text x="520" y="286" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12.5" fill="var(--muted)" text-anchor="start" opacity="1">DERIVED</text></g>
-<path class="wire crawl" d="M828 180 V236"/>
-<g><rect class="card-dashed" x="736" y="240" width="176" height="60" rx="12"/>
-<text x="752" y="266" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="var(--muted)" text-anchor="start" opacity="1">LLM judge lane</text>
-<text x="752" y="286" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--muted)" text-anchor="start" opacity="1">not used — no model call</text></g>
-<text x="22" y="334" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" font-weight="700" text-anchor="start" opacity="1">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
+<path class="wire" d="M796 180 V210"/>
+<path class="wire" d="M104 210 H856"/>
+<path class="wire crawl" d="M104 210 V240"/>
+<g><rect class="card" x="20" y="240" width="168" height="72" rx="12"/><text x="34" y="268" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--highlight)" text-anchor="start" opacity="1">abstractive row</text>
+<text x="34" y="289" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="start" opacity="1">UNSUPPORTED_DERIVATION</text></g>
+<path class="wire crawl" d="M292 210 V240"/>
+<g><rect class="card" x="208" y="240" width="168" height="72" rx="12"/><text x="222" y="268" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--secondary)" text-anchor="start" opacity="1">no matching event</text>
+<text x="222" y="289" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="start" opacity="1">NOT_DERIVABLE</text></g>
+<path class="wire crawl" d="M480 210 V240"/>
+<g><rect class="card" x="396" y="240" width="168" height="72" rx="12"/><text x="410" y="268" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--secondary)" text-anchor="start" opacity="1">no pin in the index</text>
+<text x="410" y="289" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="start" opacity="1">UNPINNED</text></g>
+<path class="wire crawl" d="M668 210 V240"/>
+<g><rect class="card" x="584" y="240" width="168" height="72" rx="12"/><text x="598" y="268" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--primary)" text-anchor="start" opacity="1">span reproduces text</text>
+<text x="598" y="289" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="start" opacity="1">DERIVED</text></g>
+<path class="wire crawl" d="M856 210 V240"/>
+<g><rect class="card-dashed" x="772" y="240" width="168" height="72" rx="12"/>
+<text x="786" y="268" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" fill="var(--muted)" text-anchor="start" opacity="1">LLM judge lane</text>
+<text x="786" y="289" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="start" opacity="1">not used</text>
+<text x="786" y="302" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="10.2" fill="var(--muted)" text-anchor="start" opacity="1">no model call</text></g>
+<text x="22" y="344" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" font-weight="700" text-anchor="start" opacity="1">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
 </svg>

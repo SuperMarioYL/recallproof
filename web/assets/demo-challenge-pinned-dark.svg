@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
+<title id="t">针对指针索引再质询（记录步骤 3）</title><desc id="d">Recorded challenge with --pointers: row_0002 has no pin and becomes UNPINNED instead of NOT_DERIVABLE, exit code 1.</desc>
+<style>
+  :root{--bg:#090c0d;--panel:#121717;--code:#121713;--ink:#fdfbee;--muted:#acb9a8;
+    --line:#333c1d;--primary:#c7e656;--secondary:#89e76a;--highlight:#f6ebac;}
+  text{font-family:'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;}
+  .kicker{fill:var(--muted);font-size:12px;font-weight:700;letter-spacing:1.7px;}
+  .name{fill:var(--ink);font-size:46px;font-weight:700;letter-spacing:-.6px;}
+  .sub{fill:var(--muted);font-size:19px;}
+  .h{fill:var(--ink);font-size:15px;font-weight:700;}
+  .t{fill:var(--ink);font-size:14px;}
+  .m{fill:var(--muted);font-size:12.5px;}
+  .mono{font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;font-size:12.5px;fill:var(--ink);}
+  .chip{font-size:11px;font-weight:700;letter-spacing:.7px;}
+  .card{fill:var(--panel);stroke:var(--line);stroke-width:1.2;}
+  .card-accent{fill:var(--panel);stroke:var(--primary);stroke-width:1.6;}
+  .card-dashed{fill:var(--panel);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 5;}
+  .wire{stroke:var(--line);stroke-width:1.5;fill:none;}
+  .wire-strong{stroke:var(--primary);stroke-width:1.7;fill:none;opacity:.85;}
+  .particle{fill:var(--primary);}
+  .particle-alt{fill:var(--secondary);}
+  .pulse{animation:travel 3.8s linear infinite;}
+  .pulse-slow{animation:travel 6s linear infinite;}
+  .breathe{animation:breathe 5s ease-in-out infinite;}
+  .crawl{stroke-dasharray:5 7;animation:crawl 2.6s linear infinite;}
+  .drift{animation:drift 7s ease-in-out infinite alternate;}
+  @keyframes travel{0%{transform:translate(var(--x0),var(--y0));opacity:0}
+    15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+  @keyframes breathe{0%,100%{opacity:.28}50%{opacity:.72}}
+  @keyframes crawl{to{stroke-dashoffset:-24}}
+  @keyframes drift{from{opacity:.35}to{opacity:.9}}
+  @media (prefers-reduced-motion:reduce){.pulse,.pulse-slow,.breathe,.crawl,.drift{animation:none}
+    .breathe{opacity:.5}.pulse,.pulse-slow{opacity:.9}}</style>
+<rect x="0" y="0" width="760" height="300" rx="18" fill="#090c0d"/>
+<rect x="0" y="0" width="760" height="300" rx="18" fill="#090c0d"/><text x="24" y="38" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">recallproof challenge ... --pointers examples/pointers.jsonl</text>
+<text x="24" y="58" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" text-anchor="start" opacity="1">against the pinned index — no pin gives UNPINNED, not a counterfeit NOT_DERIVABLE</text>
+<rect class="card" x="24" y="76" width="712" height="40" rx="9"/>
+<text x="38" y="100" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">row_0001</text>
+<text x="116" y="100" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--primary)" font-weight="700" text-anchor="start" opacity="1">DERIVED</text>
+<text x="306" y="100" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">7c4a1e02 L2/B1 · 109:202</text>
+<text x="722" y="100" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="end" opacity="1">span reproduces the row text</text>
+<rect class="card" x="24" y="122" width="712" height="40" rx="9"/>
+<text x="38" y="146" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">row_0002</text>
+<text x="116" y="146" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--secondary)" font-weight="700" text-anchor="start" opacity="1">UNPINNED</text>
+<text x="306" y="146" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">-</text>
+<text x="722" y="146" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="end" opacity="1">no pin in the pointer index</text>
+<rect class="card" x="24" y="168" width="712" height="40" rx="9"/>
+<text x="38" y="192" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--ink)" text-anchor="start" opacity="1">row_0003</text>
+<text x="116" y="192" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--highlight)" font-weight="700" text-anchor="start" opacity="1">UNSUPPORTED_DERIVATION</text>
+<text x="306" y="192" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">-</text>
+<text x="722" y="192" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)" text-anchor="end" opacity="1">abstractive row — not judged</text>
+<rect class="card-accent" x="24" y="222" width="712" height="38" rx="9"/>
+<text x="38" y="246" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--primary)" font-weight="700" text-anchor="start" opacity="1">3 rows challenged — DERIVED 1, NOT_DERIVABLE 0, UNSUPPORTED_DERIVATION 1, UNPINNED 1</text>
+<text x="24" y="286" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" text-anchor="start" opacity="1">an unpinned row was never replayed — not called a counterfeit</text>
+</svg>

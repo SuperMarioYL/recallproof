@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
-<title id="t">rederive 在无匹配事件时失败（记录步骤 4）</title><desc id="d">Recorded rederive step: a row that claims to come from the session and no event reproduces it, exit code 1.</desc>
+<title id="t">rederive 遇到未钉住的行（记录步骤 5）</title><desc id="d">Recorded rederive step: row_0002 has no pin in the pointer index, reported UNPINNED with exit code 2, not a counterfeit.</desc>
 <style>
   :root{--bg:#090c0d;--panel:#121717;--code:#121713;--ink:#fdfbee;--muted:#acb9a8;
     --line:#333c1d;--primary:#c7e656;--secondary:#89e76a;--highlight:#f6ebac;}
@@ -32,20 +32,20 @@
   @media (prefers-reduced-motion:reduce){.pulse,.pulse-slow,.breathe,.crawl,.drift{animation:none}
     .breathe{opacity:.5}.pulse,.pulse-slow{opacity:.9}}</style>
 <rect x="0" y="0" width="760" height="300" rx="18" fill="#090c0d"/>
-<rect x="0" y="0" width="760" height="300" rx="18" fill="#090c0d"/><text x="24" y="38" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="13" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">recallproof rederive row_0002</text>
-<text x="24" y="58" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" text-anchor="start" opacity="1">the same replay, on a row nothing in the transcript reproduces</text>
+<rect x="0" y="0" width="760" height="300" rx="18" fill="#090c0d"/><text x="24" y="38" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">recallproof rederive row_0002 --memory examples/memory_rows.jsonl</text>
+<text x="24" y="58" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" text-anchor="start" opacity="1">the pointer index holds no pin for this row — nothing was replayed</text>
 <rect class="card" x="24" y="76" width="344" height="72" rx="10"/>
 <text x="40" y="100" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12.5" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">row_0002</text>
 <text x="40" y="122" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">&quot;We agreed to keep Redis as the</text>
 <text x="40" y="138" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11" fill="var(--muted)" text-anchor="start" opacity="1">job queue and move only the retry</text>
 <rect class="card-dashed" x="392" y="76" width="344" height="72" rx="10"/>
-<text x="408" y="100" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">no matching event</text>
+<text x="408" y="100" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="var(--ink)" font-weight="700" text-anchor="start" opacity="1">no pin in the index</text>
 <text x="408" y="122" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">no line, no span, no sha256</text>
 <path class="wire" d="M368 112 H392"/>
 <text x="380" y="104" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--secondary)" text-anchor="middle" opacity="1">✕</text>
 <rect class="card" x="24" y="168" width="712" height="52" rx="10"/>
-<text x="40" y="190" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12.5" fill="var(--secondary)" font-weight="700" text-anchor="start" opacity="1">NOT_DERIVABLE row_0002</text>
-<text x="40" y="208" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">reason   no session event reproduces this text</text>
-<text x="24" y="250" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" text-anchor="start" opacity="1">exit 1 — a row that cannot be reproduced is not a row that passed</text>
-<text x="24" y="276" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">no similarity fallback: the same span comparison either matches or it does not</text>
+<text x="40" y="190" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="12.5" fill="var(--secondary)" font-weight="700" text-anchor="start" opacity="1">UNPINNED row_0002</text>
+<text x="40" y="208" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">reason   the pointer index holds no pin for this row</text>
+<text x="24" y="250" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--muted)" text-anchor="start" opacity="1">exit 2 — an unpinned row is not a proven counterfeit</text>
+<text x="24" y="276" font-family="'Space Grotesk', -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--muted)" text-anchor="start" opacity="1">no similarity fallback: no pin means no replay, and no verdict is invented</text>
 </svg>

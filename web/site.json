@@ -8,6 +8,14 @@
     "toggle": true
   },
   "palette": "auto",
+  "meta": {
+    "visual_profile": "neon-particle",
+    "demo_source": "docs/demo-results.json",
+    "content_version": "v0.3.0",
+    "source_version": "v0.3.0",
+    "generated_at": "2026-12-31",
+    "web_factory_ref": "03e7ec8a416f868b847d13b3023bf7d1215db767"
+  },
   "hero": {
     "eyebrow": {
       "zh": "面向 AI Agent 记忆的召回取证 · 只读 · 零模型调用",
@@ -18,8 +26,8 @@
       "en": "Make every recalled row\nprove its source event"
     },
     "sub": {
-      "zh": "三个 LLM 裁判分不出真实的 Agent 记忆和伪造的记忆——裁判读到的正是记忆系统自己产出的那段无锚文本。RecallProof 把每一条被召回的记录重导出到它来源的会话事件，给出三种可机器校验的判定：不调模型，不写任何记忆存储。",
-      "en": "Three LLM judges could not tell a real agent memory from a counterfeit one — a judge reads the same ungrounded text the memory system produced. RecallProof re-derives each recalled row against the session event it came from and returns one of three machine-checkable verdicts. No model call, no write into any memory store."
+      "zh": "三个 LLM 裁判分不出真实的 Agent 记忆和伪造的记忆——裁判读到的正是记忆系统自己产出的那段无锚文本。RecallProof 把每一条被召回的记录重导出到它来源的会话事件，给出四种诚实的、可机器校验的答案：不调模型，不写任何记忆存储。",
+      "en": "Three LLM judges could not tell a real agent memory from a counterfeit one — a judge reads the same ungrounded text the memory system produced. RecallProof re-derives each recalled row against the session event it came from and returns one of four honest, machine-checkable answers. No model call, no write into any memory store."
     },
     "href": "#quickstart",
     "cta": {
@@ -54,12 +62,22 @@
     },
     {
       "title": {
-        "zh": "三种诚实的判定，拒答也是其中一种",
-        "en": "Three honest verdicts, and refusing is one of them"
+        "zh": "四种诚实的判定，拒答与未钉住也是其中一种",
+        "en": "Four honest answers, including refusing to judge or accuse"
       },
       "body": {
-        "zh": "DERIVED 表示这一行就是某个会话事件的字节级切片；NOT_DERIVABLE 表示它声称来自该会话，而没有任何事件能复现它；UNSUPPORTED_DERIVATION 表示它根本不是任何事件的切片（AI 压缩摘要、embedding、多事件合并），工具拒绝给它打分，而不是退回它本身否定的那套裁判逻辑。判定也是可查的：rederive <row_id> 打印源事件、字符区间与 sha256，退出码区分三种结果（0 / 1 / 2），challenge --json 给出一份 CI 可以直接卡住的文档——行文件里一行都没有时它退出 2，而不是把「什么都没质询」报成通过。",
-        "en": "DERIVED means the row is a byte-level slice of a real session event; NOT_DERIVABLE means it claims to come from the session and no event reproduces it; UNSUPPORTED_DERIVATION means it is not a slice of any event at all (an AI-compressed summary, an embedding, a merge), so the tool refuses to score it instead of falling back to the judge logic it rejects. The verdict is inspectable too: rederive <row_id> prints the source event, the character span and the sha256, exit codes separate the three outcomes (0 / 1 / 2), and challenge --json emits a document a CI job can gate on — when the row file holds no rows it exits 2 instead of reporting an empty run as a pass."
+        "zh": "DERIVED 表示这一行就是某个会话事件的字节级切片；NOT_DERIVABLE 表示它声称来自该会话，而没有任何事件能复现它；UNSUPPORTED_DERIVATION 表示它根本不是任何事件的切片（AI 压缩摘要、embedding、多事件合并），工具拒绝给它打分；UNPINNED 表示针对显式指针索引做质询、而索引里没有这一行的钉子，工具没有重放，也不把它当作伪造。判定是可查的：rederive <row_id> 打印源事件、字符区间与 sha256，退出码区分 0 / 1 / 2，challenge --json 的 counts 始终带齐四个键，供 CI 直接卡住。",
+        "en": "DERIVED means the row is a byte-level slice of a real session event; NOT_DERIVABLE means it claims to come from the session and no event reproduces it; UNSUPPORTED_DERIVATION means it is not a slice of any event at all (an AI-compressed summary, an embedding, a merge), so the tool refuses to score it; UNPINNED means the row was challenged against an explicit pointer index that holds no pin for it — nothing was replayed, and it is not called a counterfeit. The verdict is inspectable: rederive <row_id> prints the source event, the character span and the sha256, exit codes separate 0 / 1 / 2, and the challenge --json counts object always carries all four keys for a CI gate."
+      }
+    },
+    {
+      "title": {
+        "zh": "畸形输入一律拒绝，不给出侥幸判定",
+        "en": "Malformed input fails closed, never guessed"
+      },
+      "body": {
+        "zh": "空白 text 的行在加载时被拒绝，而不是对着第一个事件空转导出 DERIVED；重复的 row_id 在两个加载器里都直接失败，判定不再取决于批次成员；指针索引先写同目录临时文件再原子替换，写入失败时保留上一份指针文件；任意输入不是合法 UTF-8 时返回一行简短错误并退出 2，而不是 traceback；文件里的内容在交给 rich 渲染前先转义，带标记字符的 transcript 会原样打印。",
+        "en": "A row whose text is blank is refused at load instead of deriving vacuously against the first event; duplicate row_id values fail closed in both loaders so a verdict no longer depends on batch membership; the pointer index is staged in a sibling temporary file and replaced atomically, so a failed write leaves the previous pointer file unchanged; any input that is not valid UTF-8 exits 2 with a short error instead of a traceback; and file-derived values are escaped before rich renders them, so a transcript containing markup characters prints verbatim."
       }
     }
   ],
@@ -69,19 +87,33 @@
       "en": "Verified run records"
     },
     "note": {
-      "zh": "以下四步的命令与输出逐字取自 docs/demo-results.json（2026-11-26，macOS arm64 干净 venv，Python 3.12.13，COLUMNS=100）；完整六步记录——包括 challenge 判定表与 --json 文档——就在那个文件里。两个输入都是合成的 fixture，形状与真实的 Claude Code 会话 JSONL 完全一致；仓库不附带任何真实 transcript。",
-      "en": "The commands and outputs of these four steps are copied verbatim from docs/demo-results.json (2026-11-26, clean venv on macOS arm64, Python 3.12.13, COLUMNS=100); the full six-step record — including the challenge verdict table and the --json document — lives in that file. Both inputs are synthetic fixtures shaped exactly like a real Claude Code session JSONL; no real transcript is shipped."
+      "zh": "以下七步的命令与输出逐字取自 docs/demo-results.json（2026-12-31，macOS arm64 干净 venv，Python 3.12.13，COLUMNS=100）。两个输入都是合成的 fixture，形状与真实的 Claude Code 会话 JSONL 完全一致；仓库不附带任何真实 transcript。",
+      "en": "The commands and outputs of these seven steps are copied verbatim from docs/demo-results.json (2026-12-31, clean venv on macOS arm64, Python 3.12.13, COLUMNS=100). Both inputs are synthetic fixtures shaped exactly like a real Claude Code session JSONL; no real transcript is shipped."
     },
     "source": "https://github.com/SuperMarioYL/recallproof/blob/main/docs/demo-results.json",
     "steps": [
+      {
+        "label": {
+          "zh": "质询判定表",
+          "en": "The verdict table"
+        },
+        "body": {
+          "zh": "challenge 对三行给出判定：row_0001 从第 2 行第 1 个块的字符 109 到 202 重导出成功（DERIVED）；row_0002 声称来自这次会话而没有任何事件能复现它（NOT_DERIVABLE）；row_0003 是 AI 压缩摘要（UNSUPPORTED_DERIVATION），工具拒绝给它打分。有行不是 DERIVED 就退出 1。",
+          "en": "challenge returns a verdict for each of the three rows: row_0001 re-derives from line 2, block 1, characters 109 to 202 (DERIVED); row_0002 claims to come from the session and no event reproduces it (NOT_DERIVABLE); row_0003 is an AI-compressed summary (UNSUPPORTED_DERIVATION), so the tool refuses to score it. It exits 1 when any row is not DERIVED."
+        },
+        "image": "/assets/demo-challenge-light.svg",
+        "imageDark": "/assets/demo-challenge-dark.svg",
+        "command": "recallproof challenge --session examples/session.jsonl --memory examples/memory_rows.jsonl",
+        "output": "recallproof challenge                                                                           \n┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃ row      ┃ verdict                ┃ pinned event · span      ┃ what happened                 ┃\n┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩\n│ row_0001 │ DERIVED                │ 7c4a1e02 L2/B1 · 109:202 │ span reproduces the row text  │\n│ row_0002 │ NOT_DERIVABLE          │ -                        │ no event reproduces this text │\n│ row_0003 │ UNSUPPORTED_DERIVATION │ -                        │ abstractive row — not judged  │\n└──────────┴────────────────────────┴──────────────────────────┴───────────────────────────────┘\n3 rows challenged — DERIVED 1, NOT_DERIVABLE 1, UNSUPPORTED_DERIVATION 1, UNPINNED 0"
+      },
       {
         "label": {
           "zh": "钉住指针",
           "en": "Pin the pointers"
         },
         "body": {
-          "zh": "index 写出旁路指针索引：每行一条记录，钉不住的行 source_ref 为 null——包括所有 abstractive 行，它们永远不会被钉。没有任何东西被原地标注，也没有记忆存储被打开。",
-          "en": "index writes the sidecar pointer index: one record per row, with source_ref null for a row that could not be pinned — including every abstractive row, which is never pinned. Nothing is annotated in place and no memory store is opened."
+          "zh": "index 写出旁路指针索引：每行一条记录，钉不住的行 source_ref 为 null——包括所有 abstractive 行，它们永远不会被钉。没有任何东西被原地标注，也没有记忆存储被打开；写入通过同目录临时文件原子替换。",
+          "en": "index writes the sidecar pointer index: one record per row, with source_ref null for a row that could not be pinned — including every abstractive row, which is never pinned. Nothing is annotated in place and no memory store is opened; the write is replaced atomically from a sibling temporary file."
         },
         "image": "/assets/demo-index-light.svg",
         "imageDark": "/assets/demo-index-dark.svg",
@@ -90,12 +122,26 @@
       },
       {
         "label": {
+          "zh": "针对指针索引再质询",
+          "en": "Challenge against the pinned index"
+        },
+        "body": {
+          "zh": "带上 --pointers 后，质询改为对照已钉住的指针索引：row_0001 仍然重导出成功，row_0003 仍然拒判，而索引里没有钉子的 row_0002 得到 UNPINNED——没有重放任何东西，也不把它当作伪造。counts 里四个键始终都在。",
+          "en": "With --pointers, the challenge resolves against the pinned pointer index: row_0001 still re-derives, row_0003 is still refused, and row_0002 — which the index holds no pin for — becomes UNPINNED. Nothing was replayed and it is not called a counterfeit. All four keys are always present in counts."
+        },
+        "image": "/assets/demo-challenge-pinned-light.svg",
+        "imageDark": "/assets/demo-challenge-pinned-dark.svg",
+        "command": "recallproof challenge --session examples/session.jsonl --memory examples/memory_rows.jsonl --pointers examples/pointers.jsonl",
+        "output": "recallproof challenge                                                                               \n┏━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃ r… ┃ verdict          ┃ pinned event · sp… ┃ what happened                                       ┃\n┡━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩\n│ r… │ DERIVED          │ 7c4a1e02 L2/B1 · … │ span reproduces the row text                        │\n│ r… │ UNPINNED         │ -                  │ row is not in the pointer index — index it to chal… │\n│ r… │ UNSUPPORTED_DER… │ -                  │ abstractive row — not judged                        │\n└────┴──────────────────┴────────────────────┴─────────────────────────────────────────────────────┘\n3 rows challenged — DERIVED 1, NOT_DERIVABLE 0, UNSUPPORTED_DERIVATION 1, UNPINNED 1"
+      },
+      {
+        "label": {
           "zh": "重放命中",
           "en": "Replay hits"
         },
         "body": {
-          "zh": "rederive 把判定拆开给你看：被钉的行、字符区间、该行的 sha256、角色与 parentUuid 深度，以及从区间切出来的那段文字——它和被召回的文本逐字节相同。",
-          "en": "rederive opens the verdict up: the pinned line, the character span, that line's sha256, the role and parentUuid depth, and the slice taken from the span — byte for byte the recalled text."
+          "zh": "rederive 把判定拆开给你看：被钉的行、字符区间、该行的 sha256、角色与 parentUuid 深度，以及从区间切出来的那段文字——它和被召回的文本逐字节相同。退出码 0。",
+          "en": "rederive opens the verdict up: the pinned line, the character span, that line's sha256, the role and parentUuid depth, and the slice taken from the span — byte for byte the recalled text. Exit code 0."
         },
         "image": "/assets/demo-rederive-hit-light.svg",
         "imageDark": "/assets/demo-rederive-hit-dark.svg",
@@ -104,17 +150,31 @@
       },
       {
         "label": {
-          "zh": "重放失败",
-          "en": "Replay fails"
+          "zh": "未钉住，不是伪造",
+          "en": "Unpinned, not a counterfeit"
         },
         "body": {
-          "zh": "同一件事在 row_0002 上失败：没有任何会话事件能复现这段文本，退出码 1。判定不是「看起来不像」，而是同一次重放没有找到匹配事件。",
-          "en": "The same operation fails on row_0002: no session event reproduces this text, exit code 1. The verdict is not that it looks wrong — the same replay simply finds no matching event."
+          "zh": "row_0002 在指针索引里没有钉子，rederive 报告 UNPINNED 并退出 2：没有事件可重放，也就没有判定可给。它不会被当作 NOT_DERIVABLE 的伪造行，更不会退回相似度匹配。",
+          "en": "row_0002 has no pin in the pointer index, so rederive reports UNPINNED and exits 2: there is no pinned event to replay and therefore no verdict to give. It is not treated as a NOT_DERIVABLE counterfeit, and there is no fallback to similarity."
         },
-        "image": "/assets/demo-rederive-miss-light.svg",
-        "imageDark": "/assets/demo-rederive-miss-dark.svg",
+        "image": "/assets/demo-unpinned-light.svg",
+        "imageDark": "/assets/demo-unpinned-dark.svg",
         "command": "recallproof rederive row_0002 --memory examples/memory_rows.jsonl",
-        "output": "NOT_DERIVABLE row_0002\n  reason   no session event reproduces this text"
+        "output": "UNPINNED row_0002\n  reason   the pointer index holds no pin for this row"
+      },
+      {
+        "label": {
+          "zh": "机器可读输出",
+          "en": "Machine-readable output"
+        },
+        "body": {
+          "zh": "challenge --json 给出一份 CI 可以直接卡住的文档：schema_version 为 1，counts 始终带齐四个判定键，DERIVED 的行带 source_ref、source_event 与 span，pinned_by 区分 resolved、index、missing 与 none。",
+          "en": "challenge --json emits a document a CI job can gate on: schema_version is 1, counts always carries all four verdict keys, a DERIVED row carries source_ref, source_event and span, and pinned_by distinguishes resolved, index, missing and none."
+        },
+        "image": "/assets/demo-json-light.svg",
+        "imageDark": "/assets/demo-json-dark.svg",
+        "command": "recallproof challenge --session examples/session.jsonl --memory examples/memory_rows.jsonl --json",
+        "output": "{\n  \"schema_version\": 1,\n  \"session\": \"examples/session.jsonl\",\n  \"memory\": \"examples/memory_rows.jsonl\",\n  \"counts\": {\n    \"DERIVED\": 1,\n    \"NOT_DERIVABLE\": 1,\n    \"UNSUPPORTED_DERIVATION\": 1,\n    \"UNPINNED\": 0\n  },\n  \"rows\": [\n    {\n      \"row_id\": \"row_0001\",\n      \"verdict\": \"DERIVED\",\n      \"reason\": \"line 2 block 1 chars 109:202 reproduce the row text\",\n      \"note\": \"span reproduces the row text\",\n      \"pinned_by\": \"resolved\",\n      \"source_ref\": {\n        \"session_id\": \"3f6c1d90-8a24-4f77-9c3e-5b1d7e0a4c21\",\n        \"source_uuid\": \"7c4a1e02-0006-4b06-9a06-1a2b3c4d5e06\",\n        \"line_index\": 2,\n        \"parent_depth\": 1,\n        \"event_sha256\": \"981858fbc1d114dbef050300738ce0df6c8e79ee5d65ee206646b38d873244b5\",\n        \"block_index\": 1,\n        \"span\": [\n          109,\n          202\n        ],\n        \"derivation\": \"extractive\"\n      },\n      \"source_event\": {\n        \"uuid\": \"7c4a1e02-0006-4b06-9a06-1a2b3c4d5e06\",\n        \"role\": \"assistant\",\n        \"line_index\": 2,\n        \"block_index\": 1,\n        \"parent_depth\": 1,\n        \"sha256\": \"981858fbc1d114dbef050300738ce0df6c8e79ee5d65ee206646b38d873244b5\",\n        \"text\": \"Decision recorded: the job queue moves to Postgres. One transaction covers enqueue and the row it schedules, which removes the Redis/Postgres dual-write failure mode behind the 03:40 duplicate shipments.\"\n      },\n      \"span\": [\n        109,\n        202\n      ],\n      \"text\": \"which removes the Redis/Postgres dual-write failure mode behind the 03:40 duplicate shipments\"\n    },\n    {\n      \"row_id\": \"row_0002\",\n      \"verdict\": \"NOT_DERIVABLE\",\n      \"reason\": \"no session event reproduces this text\",\n      \"note\": \"no event reproduces this text\",\n      \"pinned_by\": \"none\",\n      \"source_ref\": null,\n      \"source_event\": null,\n      \"span\": null,\n      \"text\": \"We agreed to keep Redis as the job queue and move only the retry log to Postgres\"\n    },\n    {\n      \"row_id\": \"row_0003\",\n      \"verdict\": \"UNSUPPORTED_DERIVATION\",\n      \"reason\": \"row is an abstraction, not a slice of any session event\",\n      \"note\": \"abstractive row \\u2014 not judged\",\n      \"pinned_by\": \"none\",\n      \"source_ref\": null,\n      \"source_event\": null,\n      \"span\": null,\n      \"text\": \"Session summary: the team moved the job queue from Redis to Postgres and fixed a stale-token incident caused by clock skew\"\n    }\n  ]\n}"
       },
       {
         "label": {
@@ -138,8 +198,8 @@
       "en": "Quickstart"
     },
     "body": {
-      "zh": "需要 Python 3.12 或更新版本。没有配置文件、没有 API Key、没有网络请求；两个示例输入随仓库提供，所以第一条结果只差一条命令，每一步都在一秒内完成。",
-      "en": "Python 3.12 or newer. No config file, no API key, no network call; both example inputs ship with the repository, so the first result is one command away and every step finishes in under a second."
+      "zh": "需要 Python 3.12 或更新版本。没有配置文件、没有 API Key、没有网络请求；两个示例输入随仓库提供，所以第一条结果只差一条命令，每一步都在一秒内完成。`challenge` 与 `index` 的 `--session`/`--memory` 默认指向 examples/ 下的两个文件；`rederive` 始终需要 `--memory`。",
+      "en": "Python 3.12 or newer. No config file, no API key, no network call; both example inputs ship with the repository, so the first result is one command away and every step finishes in under a second. `challenge` and `index` default `--session`/`--memory` to the two files in `examples/`; `rederive` always needs `--memory`."
     },
     "steps": [
       {
@@ -154,7 +214,7 @@
           "zh": "不克隆，直接从 git 运行",
           "en": "Run straight from git, no clone"
         },
-        "code": "uvx --from git+https://github.com/SuperMarioYL/recallproof recallproof challenge \\\n  --session examples/session.jsonl --memory examples/memory_rows.jsonl"
+        "code": "uvx --from git+https://github.com/SuperMarioYL/recallproof recallproof challenge \\\n  --session ~/.claude/projects/<slug>/<sessionId>.jsonl --memory my_rows.jsonl"
       },
       {
         "title": {
@@ -208,8 +268,8 @@
       "en": "Only the text blocks of user and assistant records are indexed. thinking, tool_use and tool_result blocks and the other record types (attachment, system and similar) are excluded; a row whose only evidence sits there returns UNSUPPORTED_DERIVATION."
     },
     {
-      "zh": "v0.2 没有 MCP server、没有 Web UI 或 TUI、没有跨 harness 的可移植记忆格式，也不对抽象行打分。行文件目前需要你从自己的存储导出。",
-      "en": "v0.2 has no MCP server, no web UI or TUI, no portable cross-harness memory format, and does not score abstractive rows. The row file is currently something you export from your own store."
+      "zh": "v0.3 没有 MCP server、没有 Web UI 或 TUI、没有跨 harness 的可移植记忆格式，也不对抽象行打分。UNPINNED 表示索引里没有该行的钉子、没有任何事件被重放，不是伪造判定；行文件目前需要你从自己的存储导出。",
+      "en": "v0.3 has no MCP server, no web UI or TUI, no portable cross-harness memory format, and does not score abstractive rows. UNPINNED means the index holds no pin for the row and no event was replayed — it is not a counterfeit verdict. The row file is currently something you export from your own store."
     }
   ],
   "scene": {
@@ -228,8 +288,8 @@
         "en": "A recalled row\ncarries no record of where it came from"
       },
       "body": {
-        "zh": "Agent 记忆已经是承重结构：一条被召回的记录——「我们决定用 Postgres」、「那次故障是 token 过期」——越来越常被当作归因依据，写进复盘、事故报告和变更说明。但这条记录里没有任何东西说明它是真的从某个会话事件里抽出来的，还是写它的那个模型编出来的。目前唯一被尝试过的检查手段是 LLM 裁判，而唯一一份公开的尝试是失败的：三个裁判，无法区分真实记忆和伪造记忆。这是结构性问题——裁判读到的正是记忆系统自己产出的那段无锚文本，所以它只能对第一个模型表示同意或不同意，永远无法证明某一行来自某个事件。缺的是一个可机器校验的信号，而一行记忆能给出的诚实答案只有三种。",
-        "en": "Agent memory is load-bearing now: a recalled row — we agreed to use Postgres, the incident was a stale token — is increasingly the reason a decision gets attributed to a session, a postmortem or a change review. Nothing in that row records whether it was derived from a real session event or confabulated by the model that wrote it. The only check anyone has tried is an LLM judge, and the one published attempt failed: three judges, no separation between a real memory and a counterfeit one. That failure is structural — a judge reads the same ungrounded text the memory system produced, so it can only agree or disagree with the first model. What is missing is a machine-checkable signal, and a row has only three honest answers to give."
+        "zh": "Agent 记忆已经是承重结构：一条被召回的记录——「我们决定用 Postgres」、「那次故障是 token 过期」——越来越常被当作归因依据，写进复盘、事故报告和变更说明。但这条记录里没有任何东西说明它是真的从某个会话事件里抽出来的，还是写它的那个模型编出来的。目前唯一被尝试过的检查手段是 LLM 裁判，而唯一一份公开的尝试是失败的：三个裁判，无法区分真实记忆和伪造记忆。这是结构性问题——裁判读到的正是记忆系统自己产出的那段无锚文本，所以它只能对第一个模型表示同意或不同意，永远无法证明某一行来自某个事件。缺的是一个可机器校验的信号，而一次质询能给出的诚实答案只有四种：DERIVED、NOT_DERIVABLE、UNSUPPORTED_DERIVATION，以及针对显式指针索引质询、索引里却没有钉子时的 UNPINNED——没有重放，也不叫伪造。",
+        "en": "Agent memory is load-bearing now: a recalled row — we agreed to use Postgres, the incident was a stale token — is increasingly the reason a decision gets attributed to a session, a postmortem or a change review. Nothing in that row records whether it was derived from a real session event or confabulated by the model that wrote it. The only check anyone has tried is an LLM judge, and the one published attempt failed: three judges, no separation between a real memory and a counterfeit one. That failure is structural — a judge reads the same ungrounded text the memory system produced, so it can only agree or disagree with the first model. What is missing is a machine-checkable signal, and a challenge has only four honest answers to give: DERIVED, NOT_DERIVABLE, UNSUPPORTED_DERIVATION, and UNPINNED when the challenge resolves against an explicit pointer index that holds no pin for the row — nothing was replayed, and it is not called a counterfeit."
       }
     },
     "sections": [
@@ -239,15 +299,19 @@
           "en": "Four ordered stages, no second lane"
         },
         "body": {
-          "zh": "质询一行 → 解析指针（在该块的文本里精确找到这段文字）→ 重导出（切出被钉区间，逐字节比较）→ 判定。中间没有模型、没有 embedding 相似度、没有裁判通道：抽象的行分支到 UNSUPPORTED_DERIVATION，找不到匹配事件的行分支到 NOT_DERIVABLE，只有区间真的复现了行文本才是 DERIVED。",
-          "en": "Challenge a row → resolve the pointer (find that exact text in the selected block) → re-derive (slice the pinned span, compare bytes) → verdict. No model, no embedding similarity, no judge lane in between: an abstractive row branches to UNSUPPORTED_DERIVATION, a row with no matching event to NOT_DERIVABLE, and only a span that really reproduces the row text is DERIVED."
+          "zh": "质询一行 → 解析指针（在该块的文本里精确找到这段文字）→ 重导出（切出被钉区间，逐字节比较）→ 判定。中间没有模型、没有 embedding 相似度、没有裁判通道：抽象的行分支到 UNSUPPORTED_DERIVATION，找不到匹配事件的行分支到 NOT_DERIVABLE，针对显式指针索引质询而索引没有钉子时是 UNPINNED（没有重放，也不是伪造），只有区间真的复现了行文本才是 DERIVED。",
+          "en": "Challenge a row → resolve the pointer (find that exact text in the selected block) → re-derive (slice the pinned span, compare bytes) → verdict. No model, no embedding similarity, no judge lane in between: an abstractive row branches to UNSUPPORTED_DERIVATION, a row with no matching event to NOT_DERIVABLE, a challenge against an explicit pointer index with no pin for the row to UNPINNED (nothing replayed, not a counterfeit), and only a span that really reproduces the row text is DERIVED."
         },
         "image": {
           "light": "/assets/process-light.svg",
           "dark": "/assets/process-dark.svg",
           "alt": {
-            "zh": "四个有序阶段：质询、解析指针、重导出、判定，以及三条分支与未使用的裁判通道",
-            "en": "Four ordered stages — challenge, resolve pointer, re-derive, verdict — with the three branches and the unused judge lane"
+            "zh": "四个有序阶段：质询、解析指针、重导出、判定，以及四条分支与未使用的裁判通道",
+            "en": "Four ordered stages — challenge, resolve pointer, re-derive, verdict — with the four branches and the unused judge lane"
+          },
+          "mobile": {
+            "light": "/assets/process-mobile-light.svg",
+            "dark": "/assets/process-mobile-dark.svg"
           }
         }
       },
@@ -257,8 +321,8 @@
           "en": "One process, four modules, flat JSONL"
         },
         "body": {
-          "zh": "没有服务端、没有数据库、没有第二个二进制。transcript.py 把会话读成有序事件日志，只保留 user/assistant 记录及其 text 块；ledger.py 构建并校验 SourceRef 旁路指针索引，按 sha256 钉住每个被引用的行；rederive.py 是那个纯函数，确定性且不调模型；challenge.py 与 cli.py 负责批量判定、表格或 JSON 输出与退出码。message.content 在两种 role 上都是多态的，所以 span 只有相对某个被选中的 text 块才有意义，block_index 指明是哪一个。",
-          "en": "No server, no database, no second binary. transcript.py reads a session into an ordered event log, keeping only user/assistant records and their text blocks; ledger.py builds and validates the sidecar SourceRef index, pinning each referenced line by sha256; rederive.py is that pure function, deterministic and model-free; challenge.py and cli.py handle batch verdicts, table or JSON output and exit codes. message.content is polymorphic on both roles, so a span is only well-defined relative to a selected text block, and block_index names which one."
+          "zh": "没有服务端、没有数据库、没有第二个二进制。transcript.py 把会话读成有序事件日志，只保留 user/assistant 记录及其 text 块；ledger.py 构建并校验 SourceRef 旁路指针索引，按 sha256 钉住每个被引用的行，写入时用同目录临时文件原子替换；rederive.py 是那个纯函数，确定性且不调模型；challenge.py 与 cli.py 负责批量判定、表格或 JSON 输出与退出码。message.content 在两种 role 上都是多态的，所以 span 只有相对某个被选中的 text 块才有意义，block_index 指明是哪一个。",
+          "en": "No server, no database, no second binary. transcript.py reads a session into an ordered event log, keeping only user/assistant records and their text blocks; ledger.py builds and validates the sidecar SourceRef index, pinning each referenced line by sha256 and replacing the file atomically from a sibling temporary file; rederive.py is that pure function, deterministic and model-free; challenge.py and cli.py handle batch verdicts, table or JSON output and exit codes. message.content is polymorphic on both roles, so a span is only well-defined relative to a selected text block, and block_index names which one."
         },
         "image": {
           "light": "/assets/architecture-light.svg",
@@ -266,6 +330,10 @@
           "alt": {
             "zh": "一个进程、四个模块：transcript.py、ledger.py、rederive.py 与 challenge.py 的数据流",
             "en": "One process, four modules: the data flow through transcript.py, ledger.py, rederive.py and challenge.py"
+          },
+          "mobile": {
+            "light": "/assets/architecture-mobile-light.svg",
+            "dark": "/assets/architecture-mobile-dark.svg"
           }
         }
       },
@@ -284,6 +352,10 @@
           "alt": {
             "zh": "只读输入、记忆存储的导出文件，以及判定表、JSON、指针索引与闸门四类输出",
             "en": "Read-only inputs, memory-store exports, and the verdict table, JSON, pointer index and gate outputs"
+          },
+          "mobile": {
+            "light": "/assets/capabilities-mobile-light.svg",
+            "dark": "/assets/capabilities-mobile-dark.svg"
           }
         }
       }
@@ -317,8 +389,8 @@
           "en": "Determinism and the boundary rules"
         },
         "body": {
-          "zh": "同一批输入永远得到同一个判定：顺序来自文件行序与 parentUuid 链，不编造序号；多处匹配时取文件顺序上的第一处，重放的就是这一处；跨两个块的行不会被钉，因为没有任何单个块包含它；被钉的 sha256 算的是不含行尾换行的那一行，所以同一个文件在任何平台都能重导出。",
-          "en": "The same inputs always produce the same verdict: order comes from file line order and the parentUuid chain, with no invented sequence numbers; on multiple matches the first in file order wins and that is the event re-derivation replays; a row spanning two blocks is not pinned at all, because no single block contains it; the pinned sha256 covers the line without its trailing newline, so the same file re-derives on any platform."
+          "zh": "同一批输入永远得到同一个判定：顺序来自文件行序与 parentUuid 链，不编造序号；多处匹配时取文件顺序上的第一处，重放的就是这一处；跨两个块的行不会被钉，因为没有任何单个块包含它；被钉的 sha256 算的是不含行尾换行的那一行，所以同一个文件在任何平台都能重导出。畸形输入直接失败，不猜：空白 text 的行在加载时被拒绝，重复的 row_id 在两个加载器里都报错，任意输入不是合法 UTF-8 时输出一行错误并退出 2；文件里的内容交给 rich 之前先转义。",
+          "en": "The same inputs always produce the same verdict: order comes from file line order and the parentUuid chain, with no invented sequence numbers; on multiple matches the first in file order wins and that is the event re-derivation replays; a row spanning two blocks is not pinned at all, because no single block contains it; the pinned sha256 covers the line without its trailing newline, so the same file re-derives on any platform. Malformed input fails instead of being guessed at: a row with blank text is refused at load, duplicate row_id values fail in both loaders, any input that is not valid UTF-8 exits 2 with a short error, and file-derived values are escaped before rich renders them."
         }
       },
       {
@@ -327,8 +399,8 @@
           "en": "What it will not do"
         },
         "body": {
-          "zh": "不写入任何记忆存储、不调用模型、不退回相似度匹配、不给出一个它算不出来的判定；也没有 MCP server、Web UI、托管式取证日志或跨 harness 的记忆格式。v0.2 把这些列在路线图里，而不是在这里宣称。",
-          "en": "It does not write to any memory store, call a model, fall back to similarity, or invent a verdict it cannot compute; there is also no MCP server, web UI, hosted attestation log or cross-harness memory format. v0.2 lists these on the roadmap rather than claiming them here."
+          "zh": "不写入任何记忆存储、不调用模型、不退回相似度匹配、不给出一个它算不出来的判定；也没有 MCP server、Web UI、托管式取证日志或跨 harness 的记忆格式。v0.3 把这些列在路线图里，而不是在这里宣称。",
+          "en": "It does not write to any memory store, call a model, fall back to similarity, or invent a verdict it cannot compute; there is also no MCP server, web UI, hosted attestation log or cross-harness memory format. v0.3 lists these on the roadmap rather than claiming them here."
         }
       }
     ]

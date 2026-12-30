@@ -12,6 +12,7 @@ refreshed (``.github/workflows/demo.yml`` does exactly that).
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from rich.console import Console
@@ -52,6 +53,13 @@ def main() -> int:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     console.save_svg(str(OUT), title="recallproof challenge — one row DERIVED, one NOT DERIVABLE")
+    # Stamp the shared palette id on the root so README media and the website
+    # carry the same palette identity; the recorded terminal colours stay real.
+    palette_id = json.loads((ROOT / "web" / "palette.json").read_text(encoding="utf-8"))["id"]
+    svg = OUT.read_text(encoding="utf-8")
+    if "data-palette=" not in svg.split(">", 1)[0]:
+        svg = svg.replace("<svg ", f'<svg data-palette="{palette_id}" ', 1)
+        OUT.write_text(svg, encoding="utf-8")
     size = OUT.stat().st_size
     print(f"recorded {OUT.relative_to(ROOT)} from a real run ({size} bytes)")
     return 0

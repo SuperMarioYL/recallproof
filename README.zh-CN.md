@@ -6,6 +6,8 @@
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/hero-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/hero-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
     <img src="./assets/hero-light.svg" alt="RecallProof：一条记忆行指向它所重导出的事件" width="100%">
@@ -96,6 +98,8 @@ SourceRef = { session_id,          # 源 JSONL 里的 camelCase 字段 `sessionI
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/architecture-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/architecture-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg">
     <img src="./assets/architecture-light.svg" alt="一个进程、四个模块：transcript.py、ledger.py、rederive.py 与 challenge.py" width="100%">
@@ -120,9 +124,11 @@ SourceRef = { session_id,          # 源 JSONL 里的 camelCase 字段 `sessionI
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/process-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/process-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/process-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/process-light.svg">
-    <img src="./assets/process-light.svg" alt="四个有序阶段：质询、解析指针、重导出、判定——以及那条未使用的 LLM 裁判通道" width="100%">
+    <img src="./assets/process-light.svg" alt="四个有序阶段：质询、解析指针、重导出、判定——分支到 UNSUPPORTED_DERIVATION、NOT_DERIVABLE、UNPINNED 与 DERIVED，以及那条未使用的 LLM 裁判通道" width="100%">
   </picture>
 </p>
 
@@ -301,6 +307,8 @@ PASS  7/7 checks
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/capabilities-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/capabilities-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/capabilities-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/capabilities-light.svg">
     <img src="./assets/capabilities-light.svg" alt="只读输入、记忆存储的导出文件，以及判定表、JSON、指针索引与闸门四类输出" width="100%">

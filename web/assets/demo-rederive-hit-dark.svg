@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="t d" data-palette="c7e656-89e76a-f6ebac-0a53b4183f53">
-<title id="t">rederive 命中一条被钉事件（记录步骤 3）</title><desc id="d">Recorded rederive step: the pinned line, its span, sha256 and the reproduced slice.</desc>
+<title id="t">rederive 命中一条被钉事件（记录步骤 4）</title><desc id="d">Recorded rederive step: the pinned line, its span, sha256 and the reproduced slice.</desc>
 <style>
   :root{--bg:#090c0d;--panel:#121717;--code:#121713;--ink:#fdfbee;--muted:#acb9a8;
     --line:#333c1d;--primary:#c7e656;--secondary:#89e76a;--highlight:#f6ebac;}

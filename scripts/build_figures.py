@@ -1,51 +1,45 @@
 #!/usr/bin/env python3
 """Generate the README figure set: four compositions, each in light and dark.
 
-One palette per project, defined once here and emitted into every file as CSS
-custom properties. Each figure is self-contained: inline CSS animation only, no
-``<script>``, no remote fonts or images, and a complete static frame — every
-label, box and result is present and readable with animation stopped.
+Color tokens come from ``web/palette.json`` (owned by the pinned renderer), so
+the README figures and the product website share one palette. Each figure is
+self-contained: inline CSS animation only, no ``<script>``, no remote fonts or
+images, and a complete static frame — every label, box and result is present
+and readable with animation stopped.
 
     python scripts/build_figures.py
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from string import Template
 
-OUT_DIR = Path(__file__).resolve().parents[1] / "assets"
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "assets"
+PALETTE = json.loads((ROOT / "web" / "palette.json").read_text(encoding="utf-8"))
 
-THEMES: dict[str, dict[str, str]] = {
-    "dark": {
-        "bg": "#070c18",
-        "bg2": "#0e1729",
-        "grid": "rgba(122,164,224,0.10)",
-        "line": "rgba(150,182,232,0.30)",
-        "text": "#e8eefb",
-        "muted": "#8fa2c0",
-        "primary": "#38d9f0",
-        "secondary": "#8b7cf6",
-        "good": "#3ddc97",
-        "bad": "#ff6b6b",
-        "warn": "#f5c451",
-        "surface": "rgba(18,30,52,0.72)",
-    },
-    "light": {
-        "bg": "#f6f9fd",
-        "bg2": "#ffffff",
-        "grid": "rgba(28,58,118,0.10)",
-        "line": "rgba(24,54,110,0.24)",
-        "text": "#0d1a2e",
-        "muted": "#5b6f8c",
-        "primary": "#0a7ea4",
-        "secondary": "#6d3fd4",
-        "good": "#0f8a5f",
-        "bad": "#c0392b",
-        "warn": "#9a6206",
-        "surface": "rgba(255,255,255,0.88)",
-    },
-}
+
+def _theme(mode: str) -> dict[str, str]:
+    t = PALETTE[mode]
+    return {
+        "bg": t["bg"],
+        "bg2": t["panel"],
+        "grid": t["line"],
+        "line": t["line"],
+        "text": t["ink"],
+        "muted": t["muted"],
+        "primary": t["primary"],
+        "secondary": t["secondary"],
+        "good": t["primary"],
+        "bad": t["secondary"],
+        "warn": t["highlight"],
+        "surface": t["panel"],
+    }
+
+
+THEMES: dict[str, dict[str, str]] = {mode: _theme(mode) for mode in ("dark", "light")}
 
 STYLE = Template(
     """
@@ -68,7 +62,9 @@ STYLE = Template(
     .h { fill: var(--text); font-size: 15px; font-weight: 700; }
     .t { fill: var(--text); font-size: 14px; }
     .m { fill: var(--muted); font-size: 13px; }
+    .ms { fill: var(--muted); font-size: 11.5px; }
     .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; fill: var(--text); }
+    .verdict { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; fill: var(--muted); }
     .chip { font-size: 12px; font-weight: 700; letter-spacing: .4px; }
     .kicker { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
     .kicker-tight { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
@@ -111,7 +107,8 @@ STYLE = Template(
 def head(width: int, height: int, theme: str, title: str, desc: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        f'width="{width}" height="{height}" role="img" aria-label="{desc}">\n'
+        f'width="{width}" height="{height}" role="img" aria-label="{desc}" '
+        f'data-palette="{PALETTE["id"]}">\n'
         f"  <title>{title}</title>\n  <desc>{desc}</desc>\n"
         f"  <style>{STYLE.substitute(THEMES[theme])}</style>\n"
         f"""  <defs>
@@ -317,17 +314,22 @@ def process(theme: str) -> str:
                 f'style="--px0:0px;--py0:0px;--px1:24px;--py1:0px"/>\n'
             )
     branches = [
-        (56, "abstractive row", "UNSUPPORTED_DERIVATION", "var(--warn)"),
-        (280, "no matching event", "NOT_DERIVABLE", "var(--muted)"),
-        (504, "span reproduces text", "DERIVED", "var(--good)"),
+        (20, "abstractive row", "UNSUPPORTED_DERIVATION", "var(--warn)"),
+        (208, "no matching event", "NOT_DERIVABLE", "var(--muted)"),
+        (396, "no pin in the index", "UNPINNED", "var(--secondary)"),
+        (584, "span reproduces text", "DERIVED", "var(--good)"),
     ]
+    body += (
+        '  <path class="wire" d="M796 180 V210"/>\n'
+        '  <path class="wire" d="M104 210 H856"/>\n'
+    )
     for x, label, verdict, colour in branches:
         body += (
-            f'  <path class="wire crawl" d="M{x + 96} 180 V236"/>\n'
+            f'  <path class="wire crawl" d="M{x + 84} 210 V240"/>\n'
             f'  <g transform="translate({x},240)">\n'
-            f'    <rect class="node" x="0" y="0" width="192" height="60" rx="10"/>\n'
-            f'    <text class="t" x="16" y="26" fill="{colour}">{label}</text>\n'
-            f'    <text class="m" x="16" y="46">{verdict}</text>\n'
+            f'    <rect class="node" x="0" y="0" width="168" height="72" rx="10"/>\n'
+            f'    <text class="t" x="14" y="28" fill="{colour}">{label}</text>\n'
+            f'    <text class="verdict" x="14" y="49">{verdict}</text>\n'
             f"  </g>\n"
         )
     return (
@@ -337,17 +339,18 @@ def process(theme: str) -> str:
             theme,
             "RecallProof core process — four ordered stages and the branches they take",
             "Ordered stages: challenge, resolve pointer, re-derive, verdict, with branches to "
-            "UNSUPPORTED_DERIVATION, NOT_DERIVABLE and DERIVED, and the unused judge lane.",
+            "UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED and DERIVED, and the unused judge lane.",
         )
         + backdrop(960, 380)
         + f"""  <text class="kicker" x="22" y="42">CORE PROCESS</text>
-{body}  <path class="wire crawl" d="M828 180 V236"/>
-  <g transform="translate(736,240)">
-    <rect class="node-dashed" x="0" y="0" width="176" height="60" rx="10"/>
-    <text class="t" x="16" y="26" fill="var(--muted)">LLM judge lane</text>
-    <text class="m" x="16" y="46">not used — no model call</text>
+{body}  <path class="wire crawl" d="M856 210 V240"/>
+  <g transform="translate(772,240)">
+    <rect class="node-dashed" x="0" y="0" width="168" height="72" rx="10"/>
+    <text class="t" x="14" y="28" fill="var(--muted)">LLM judge lane</text>
+    <text class="verdict" x="14" y="49">not used</text>
+    <text class="verdict" x="14" y="62">no model call</text>
   </g>
-  <text class="kicker" x="22" y="330">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
+  <text class="kicker" x="22" y="344">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>
 """
         + FOOTER
     )
@@ -421,11 +424,243 @@ def capabilities(theme: str) -> str:
     )
 
 
+# ------------------------------------------------------------------ mobile variants
+
+
+def hero_mobile(theme: str) -> str:
+    return (
+        head(
+            400,
+            300,
+            theme,
+            "RecallProof — recall attestation for agent memory (mobile)",
+            "RecallProof name, one advantage line, and a memory row connected to the source event it replays to.",
+        )
+        + backdrop(400, 300)
+        + """  <circle cx="320" cy="120" r="130" fill="url(#glow)" class="breathe"/>
+  <text class="kicker" x="20" y="42" style="font-size:10px">RECALL ATTESTATION FOR AGENT MEMORY</text>
+  <text class="name" x="20" y="92" style="font-size:36px">RecallProof</text>
+  <text class="sub" x="20" y="122" style="font-size:15px">Make every recalled row prove its source event.</text>
+  <rect x="20" y="136" width="44" height="3" rx="1.5" fill="var(--primary)"/>
+  <text class="adv" x="20" y="164" style="font-size:13px">Challenge a recall, get a machine-checkable verdict.</text>
+  <text class="m" x="20" y="184" style="font-size:11px">Re-derived from the raw transcript — no model call.</text>
+  <g transform="translate(20,206)">
+    <rect class="node" x="0" y="0" width="160" height="70" rx="12"/>
+    <text class="kicker" x="14" y="22" style="font-size:10px">MEMORY ROW</text>
+    <rect x="14" y="30" width="120" height="7" rx="3.5" fill="var(--primary)" opacity=".85" class="fade1"/>
+    <rect x="14" y="44" width="96" height="7" rx="3.5" fill="var(--primary)" opacity=".55" class="fade2"/>
+    <rect x="14" y="58" width="70" height="7" rx="3.5" fill="var(--primary)" opacity=".35" class="fade3"/>
+  </g>
+  <path class="wire-strong" d="M184 240 H204"/>
+  <circle class="dot pulse" r="3.5" cx="184" cy="240" style="--px0:0px;--py0:0px;--px1:20px;--py1:0px"/>
+  <g transform="translate(220,206)">
+    <rect class="node-accent" x="0" y="0" width="160" height="70" rx="12"/>
+    <text class="kicker" x="14" y="22" style="font-size:10px">SOURCE EVENT</text>
+    <text class="ms" x="14" y="42">line 2 · block 1</text>
+    <text class="ms" x="14" y="58">chars 109:202</text>
+  </g>
+"""
+        + FOOTER
+    )
+
+
+def process_mobile(theme: str) -> str:
+    stages = [
+        ("1", "challenge", "one row at a time"),
+        ("2", "resolve pointer", "exact text in a block"),
+        ("3", "re-derive", "slice span, match bytes"),
+        ("4", "verdict", "machine-checkable"),
+    ]
+    branches = [
+        ("abstractive row", "UNSUPPORTED_DERIVATION", "var(--warn)", False),
+        ("no matching event", "NOT_DERIVABLE", "var(--muted)", False),
+        ("no pin in the index", "UNPINNED", "var(--secondary)", False),
+        ("span reproduces text", "DERIVED", "var(--good)", False),
+        ("LLM judge lane", "not used — no model call", "var(--muted)", True),
+    ]
+    body = '  <text class="kicker" x="20" y="32" style="font-size:11px">CORE PROCESS</text>\n'
+    for index, (number, name, detail) in enumerate(stages):
+        y = 50 + index * 66
+        body += (
+            f'  <g transform="translate(20,{y})">\n'
+            f'    <rect class="node-accent" x="0" y="0" width="360" height="54" rx="12"/>\n'
+            f'    <circle cx="22" cy="27" r="11" fill="var(--primary)" opacity=".22"/>\n'
+            f'    <text class="chip" x="22" y="31" text-anchor="middle" fill="var(--primary)">{number}</text>\n'
+            f'    <text class="h" x="42" y="23" style="font-size:14px">{name}</text>\n'
+            f'    <text class="ms" x="42" y="42">{detail}</text>\n'
+            f'  </g>\n'
+        )
+        if index < len(stages) - 1:
+            body += f'  <path class="wire-strong" d="M200 {y + 54} V{y + 66}"/>\n'
+    body += (
+        '  <path class="wire" d="M200 302 V318 H26"/>\n'
+        '  <path class="wire" d="M26 318 V578"/>\n'
+        '  <text class="kicker" x="20" y="334" style="font-size:11px">BRANCHES — WHAT A ROW GETS INSTEAD OF A GUESS</text>\n'
+    )
+    for index, (label, verdict, colour, dashed) in enumerate(branches):
+        y = 346 + index * 52
+        cy = y + 22
+        body += (
+            f'  <path class="wire crawl" d="M26 {cy} H40"/>\n'
+            f'  <g transform="translate(40,{y})">\n'
+            f'    <rect class="{"node-dashed" if dashed else "node"}" x="0" y="0" width="340" height="44" rx="9"/>\n'
+            f'    <text class="t" x="14" y="27" fill="{colour}" style="font-size:12.5px">{label}</text>\n'
+            f'    <text class="verdict" x="326" y="27" text-anchor="end">{verdict}</text>\n'
+            f'  </g>\n'
+        )
+    return (
+        head(
+            400,
+            630,
+            theme,
+            "RecallProof core process — mobile",
+            "Ordered stages and four branches — UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED, "
+            "DERIVED — plus the unused LLM judge lane.",
+        )
+        + backdrop(400, 630)
+        + body
+        + FOOTER
+    )
+
+
+def architecture_mobile(theme: str) -> str:
+    modules = [
+        ("transcript.py", "session JSONL → ordered event log", "read-only"),
+        ("ledger.py", "pins each row to a SourceRef", "sha256 per line"),
+        ("rederive.py", "pure (event, ref) → Verdict", "deterministic"),
+        ("challenge.py + cli.py", "table, --json, exit code", "batch verdicts"),
+    ]
+    outputs = [
+        ("verdict table", "one verdict per row"),
+        ("challenge --json", "schema_version 1 · exit 0/1"),
+        ("pointers.jsonl", "sidecar · no store written"),
+        ("rederive &lt;row_id&gt;", "event + span, or exit non-zero"),
+    ]
+    body = (
+        '  <text class="kicker" x="20" y="32" style="font-size:11px">ONE PROCESS · FOUR MODULES · FLAT FILES</text>\n'
+        '  <g transform="translate(20,50)">\n'
+        '    <rect class="node-accent" x="0" y="0" width="360" height="82" rx="12"/>\n'
+        '    <text class="h" x="14" y="26" style="font-size:14px">Claude Code session</text>\n'
+        '    <text class="mono" x="14" y="48" style="font-size:10.5px">~/.claude/projects/&lt;slug&gt;/&lt;sessionId&gt;.jsonl</text>\n'
+        '    <text class="ms" x="14" y="68">the shared upstream that both memory stores read</text>\n'
+        '  </g>\n'
+        '  <g transform="translate(20,142)">\n'
+        '    <rect class="node" x="0" y="0" width="360" height="70" rx="10"/>\n'
+        '    <text class="h" x="14" y="26" style="font-size:14px">Memory rows</text>\n'
+        '    <text class="ms" x="14" y="46">row_id · text · derivation</text>\n'
+        '    <text class="ms" x="14" y="62">exported from any store</text>\n'
+        '  </g>\n'
+        '  <path class="wire-strong" d="M200 212 V236"/>\n'
+    )
+    for index, (name, role, tag) in enumerate(modules):
+        y = 240 + index * 64
+        body += (
+            f'  <g transform="translate(20,{y})">\n'
+            f'    <rect class="node" x="0" y="0" width="360" height="56" rx="10"/>\n'
+            f'    <text class="mono" x="14" y="22" style="font-size:12px">{name}</text>\n'
+            f'    <text class="chip" x="346" y="22" text-anchor="end" fill="var(--primary)" style="font-size:10.5px">{tag}</text>\n'
+            f'    <text class="ms" x="14" y="42">{role}</text>\n'
+            f'  </g>\n'
+        )
+        if index < len(modules) - 1:
+            body += f'  <path class="wire" d="M200 {y + 56} V{y + 64}"/>\n'
+    body += '  <path class="wire-strong" d="M200 488 V512"/>\n'
+    for index, (title, detail) in enumerate(outputs):
+        y = 516 + index * 56
+        body += (
+            f'  <g transform="translate(20,{y})">\n'
+            f'    <rect class="node" x="0" y="0" width="360" height="48" rx="10"/>\n'
+            f'    <text class="t" x="14" y="20" style="font-size:12.5px">{title}</text>\n'
+            f'    <text class="ms" x="14" y="37" style="font-size:11px">{detail}</text>\n'
+            f'  </g>\n'
+        )
+    body += '  <text class="ms" x="20" y="760">nothing is written back</text>\n'
+    return (
+        head(
+            400,
+            780,
+            theme,
+            "RecallProof architecture — mobile",
+            "The session JSONL and memory rows feed transcript, ledger, rederive and challenge, "
+            "which emit the verdict table, JSON, the pointer index and rederive.",
+        )
+        + backdrop(400, 780)
+        + body
+        + FOOTER
+    )
+
+
+def capabilities_mobile(theme: str) -> str:
+    inputs = [
+        ("Claude Code session JSONL", "read-only upstream"),
+        ("memory rows JSONL", "row_id · text · derivation"),
+        ("pointer index", "sidecar, yours to keep"),
+    ]
+    outputs = [
+        ("challenge table", "one verdict per row"),
+        ("challenge --json", "CI gate"),
+        ("pointers.jsonl", "sidecar index"),
+        ("rederive &lt;row_id&gt;", "inspect one row"),
+        ("gate --fixture", "determinism check"),
+    ]
+    body = '  <text class="kicker" x="20" y="32" style="font-size:11px">READ-ONLY INPUTS · READ-ONLY OUTPUTS</text>\n'
+    for index, (name, detail) in enumerate(inputs):
+        y = 50 + index * 58
+        body += (
+            f'  <g transform="translate(20,{y})">\n'
+            f'    <rect class="node" x="0" y="0" width="360" height="50" rx="10"/>\n'
+            f'    <text class="t" x="14" y="20" style="font-size:13px">{name}</text>\n'
+            f'    <text class="ms" x="14" y="38" style="font-size:11px">{detail}</text>\n'
+            f'  </g>\n'
+        )
+    body += (
+        '  <path class="wire-strong" d="M200 216 V242"/>\n'
+        '  <g transform="translate(20,246)">\n'
+        '    <rect class="node-accent" x="0" y="0" width="360" height="74" rx="14"/>\n'
+        '    <text class="h" x="180" y="28" text-anchor="middle" style="font-size:16px">recallproof</text>\n'
+        '    <text class="ms" x="180" y="48" text-anchor="middle">one process · no server, no database</text>\n'
+        '    <text class="chip" x="180" y="66" text-anchor="middle" fill="var(--primary)" style="font-size:10.5px">READ-ONLY</text>\n'
+        '  </g>\n'
+        '  <path class="wire-strong" d="M200 320 V346"/>\n'
+    )
+    for index, (name, detail) in enumerate(outputs):
+        y = 350 + index * 48
+        body += (
+            f'  <g transform="translate(20,{y})">\n'
+            f'    <rect class="node" x="0" y="0" width="360" height="42" rx="9"/>\n'
+            f'    <text class="mono" x="14" y="18" style="font-size:11.5px">{name}</text>\n'
+            f'    <text class="ms" x="14" y="34" style="font-size:10.5px">{detail}</text>\n'
+            f'  </g>\n'
+        )
+    body += (
+        '  <text class="ms" x="20" y="612" style="font-size:11px">No write path: claude-mem, mem0 and MemPalace keep</text>\n'
+        '  <text class="ms" x="20" y="630" style="font-size:11px">their own stores — the row file is a JSONL export.</text>\n'
+        '  <text class="ms" x="20" y="648" style="font-size:11px">Abstractive rows return UNSUPPORTED_DERIVATION.</text>\n'
+    )
+    return (
+        head(
+            400,
+            680,
+            theme,
+            "RecallProof capabilities and integration — mobile",
+            "Read-only inputs feed RecallProof, which exposes the verdict table, JSON, the pointer "
+            "index, rederive and the gate.",
+        )
+        + backdrop(400, 680)
+        + body
+        + FOOTER
+    )
+
+
 FIGURES = {
     "hero": hero,
     "architecture": architecture,
     "process": process,
     "capabilities": capabilities,
+    "hero-mobile": hero_mobile,
+    "architecture-mobile": architecture_mobile,
+    "process-mobile": process_mobile,
+    "capabilities-mobile": capabilities_mobile,
 }
 
 

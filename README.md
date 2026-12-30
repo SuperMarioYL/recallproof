@@ -6,6 +6,8 @@
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/hero-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/hero-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
     <img src="./assets/hero-light.svg" alt="RecallProof: a memory row connected to the source event it replays to" width="100%">
@@ -96,6 +98,8 @@ The attach point is the **shared upstream**: the on-disk Claude Code session tra
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/architecture-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/architecture-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-light.svg">
     <img src="./assets/architecture-light.svg" alt="One process, four modules: transcript.py, ledger.py, rederive.py and challenge.py" width="100%">
@@ -120,9 +124,11 @@ Seven record types coexist in these files (`user`, `assistant`, `attachment`, `l
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/process-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/process-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/process-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/process-light.svg">
-    <img src="./assets/process-light.svg" alt="Four ordered stages: challenge, resolve pointer, re-derive, verdict — with the unused LLM judge lane" width="100%">
+    <img src="./assets/process-light.svg" alt="Four ordered stages: challenge, resolve pointer, re-derive, verdict — with branches to UNSUPPORTED_DERIVATION, NOT_DERIVABLE, UNPINNED and DERIVED, and the unused LLM judge lane" width="100%">
   </picture>
 </p>
 
@@ -301,6 +307,8 @@ PASS  7/7 checks
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/capabilities-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="./assets/capabilities-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/capabilities-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/capabilities-light.svg">
     <img src="./assets/capabilities-light.svg" alt="Read-only inputs, memory-store exports, and the verdict table, JSON, pointer index and gate outputs" width="100%">

@@ -136,11 +136,11 @@ cd recallproof
 uv venv && uv pip install -e .        # or: python -m venv .venv && .venv/bin/pip install -e .
 ```
 
-No-clone run, straight from git:
+Already have a session and a rows file? Run straight from git without cloning, passing your own paths — the `examples/` files exist only inside the checkout:
 
 ```bash
 uvx --from git+https://github.com/SuperMarioYL/recallproof recallproof challenge \
-  --session examples/session.jsonl --memory examples/memory_rows.jsonl
+  --session ~/.claude/projects/<slug>/<sessionId>.jsonl --memory my_rows.jsonl
 ```
 
 ## Quickstart
@@ -358,7 +358,7 @@ Next, in rough order: a read-only adapter that accepts a claude-mem or mem0 expo
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-python -m pytest                       # 86 tests
+python -m pytest                       # 89 tests
 python scripts/record_demo_svg.py      # re-record assets/demo.svg from a real run
 python scripts/build_figures.py        # regenerate the four figure pairs
 ```

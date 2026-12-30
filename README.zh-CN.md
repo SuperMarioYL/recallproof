@@ -136,11 +136,11 @@ cd recallproof
 uv venv && uv pip install -e .        # 或者：python -m venv .venv && .venv/bin/pip install -e .
 ```
 
-不克隆、直接从 git 运行：
+已经有会话和行文件？不用克隆，直接从 git 运行并传入你自己的路径——`examples/` 下的示例文件只在仓库检出里才有：
 
 ```bash
 uvx --from git+https://github.com/SuperMarioYL/recallproof recallproof challenge \
-  --session examples/session.jsonl --memory examples/memory_rows.jsonl
+  --session ~/.claude/projects/<slug>/<sessionId>.jsonl --memory my_rows.jsonl
 ```
 
 ## 快速开始
@@ -358,7 +358,7 @@ v0.1、v0.2、v0.3 都不做的事（列出来是为了把边界写清楚）：�
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-python -m pytest                       # 86 个测试
+python -m pytest                       # 89 个测试
 python scripts/record_demo_svg.py      # 从真实运行重新录制 assets/demo.svg
 python scripts/build_figures.py        # 重新生成四组配图（明/暗）
 ```
